@@ -10,7 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 LAYER = HERE / "component.sh"
-LIB = HERE.parent / "lib"
+LIB = HERE.parent / "install" / "lib"
 DEFAULTS = "/usr/share/flatpak-defaults"
 
 

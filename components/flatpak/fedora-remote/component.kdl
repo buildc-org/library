@@ -10,3 +10,5 @@ option "flatpaks" type="list" {
     description "Flatpak IDs that the first boot installs from the fedora remote. The first boot adds the remote only if this list names an ID."
     default
 }
+
+component "/flatpak/install"
