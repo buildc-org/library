@@ -1,6 +1,6 @@
 """Run the flatpak layer script and the first-boot install against a temporary root.
 
-    python3 -m unittest discover -s components/flatpak
+    python3 -m unittest discover -s components/flatpak/install
 """
 
 import os
