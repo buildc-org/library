@@ -16,9 +16,7 @@ provides {
     "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5" version="5.4.7.0"
 }
 
-on "fedora" "rhel" {
-    component "/build-environment/dnf"
-}
+component "/build-environment/dnf"
 
 base "quay.io/fedora/fedora-bootc:{version}" {
     family "fedora"

@@ -7,10 +7,8 @@ provides {
     "libostree" package="libostree-1-1" version="2025.7"
 }
 
-on "debian" "ubuntu" {
-    component "/build-environment/apt"
-    component "/bootc-base/apt"
-}
+component "/build-environment/apt"
+component "/bootc-base/apt"
 
 base "docker.io/library/ubuntu:{version}" {
     family "ubuntu"

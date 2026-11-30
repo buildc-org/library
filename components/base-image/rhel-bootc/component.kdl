@@ -16,9 +16,7 @@ provides {
     "package-manager/dnf4" witness="/usr/bin/dnf4"
 }
 
-on "fedora" "rhel" {
-    component "/build-environment/dnf"
-}
+component "/build-environment/dnf"
 
 base "registry.redhat.io/rhel10/rhel-bootc:{version}" {
     family "rhel"
