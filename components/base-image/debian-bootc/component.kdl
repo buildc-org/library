@@ -8,10 +8,8 @@ provides {
     "libostree" package="libostree-1-1" version="2026.6"
 }
 
-on "debian" "ubuntu" {
-    component "/build-environment/apt"
-    component "/bootc-base/apt"
-}
+component "/build-environment/apt"
+component "/bootc-base/apt"
 
 base "docker.io/library/debian:{version}" {
     family "debian"
