@@ -2,7 +2,7 @@ schema-version 1
 
 description "KDE Plasma desktop environment"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 provides {
     "graphical-session"
@@ -53,7 +53,7 @@ packages {
     "pinentry-qt"
 }
 
-on "fedora" {
+on "distro/fedora" {
     packages {
         "plasma-login-manager"
         "kcm-plasmalogin"
@@ -81,10 +81,10 @@ on "fedora" {
         "wpa_supplicant"
     }
 }
-on "ubuntu" {
+on "distro/ubuntu" {
     packages "plasma-session-wayland" "plasma-session-x11"
 }
-on "debian" "ubuntu" {
+on "lineage/debian" {
     packages {
         "systemsettings"
         "sddm"

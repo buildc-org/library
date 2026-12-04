@@ -2,11 +2,11 @@ schema-version 1
 
 description "Virtual machine management stack"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 packages "qemu-user-binfmt" "virt-manager" "virt-v2v" "virt-viewer"
 
-on "fedora" {
+on "distro/fedora" {
     packages {
         "edk2-ovmf"
         "libvirt"
@@ -17,7 +17,7 @@ on "fedora" {
         "qemu-user-static-aarch64"
     }
 }
-on "debian" "ubuntu" {
+on "lineage/debian" {
     packages {
         "ovmf"
         "libvirt-daemon-system"

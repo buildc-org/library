@@ -2,9 +2,9 @@ schema-version 1
 
 description "Common network diagnostics"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 packages "mtr" "tcpdump" "traceroute" "whois"
 
-on "fedora" { packages "nmap-ncat" }
-on "debian" "ubuntu" { packages "netcat-openbsd" }
+on "distro/fedora" { packages "nmap-ncat" }
+on "lineage/debian" { packages "netcat-openbsd" }

@@ -3,6 +3,9 @@ schema-version 1
 description "CentOS Stream bootc base image"
 
 provides {
+    "rpm"
+    "distro/centos"
+    "lineage/fedora"
     "rechunking"
     "initramfs-generation" witness="/usr/bin/dracut"
     "selinux-policy" witness="/usr/sbin/semodule"
@@ -18,7 +21,10 @@ provides {
 component "/build-environment/dnf"
 
 base "quay.io/centos-bootc/centos-bootc:{version}" {
-    family "rhel"
+    filesystem "xfs"
+    composefs #false
+    generic-image #false
+    admin-group "wheel"
     bootloader "grub2"
     scap-content "ssg-cs10-ds.xml" {
         pin {

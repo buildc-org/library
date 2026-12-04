@@ -2,6 +2,14 @@
   "image": "build-runner",
   "capabilities": [
     {
+      "name": "base-image",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "base",
+      "required_by": [],
+      "after": []
+    },
+    {
       "name": "build-environment",
       "kind": "capability",
       "build_only": false,
@@ -9,6 +17,30 @@
       "required_by": [
         "container-environment/runtime/podman"
       ],
+      "after": []
+    },
+    {
+      "name": "build-environment/dnf",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "build-environment/dnf",
+      "required_by": [],
+      "after": []
+    },
+    {
+      "name": "build-environment/enablerepo",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "build-environment/dnf",
+      "required_by": [],
+      "after": []
+    },
+    {
+      "name": "build-environment/package-groups",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "build-environment/dnf",
+      "required_by": [],
       "after": []
     },
     {
@@ -44,6 +76,22 @@
       "after": []
     },
     {
+      "name": "distro/fedora",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "base",
+      "required_by": [],
+      "after": []
+    },
+    {
+      "name": "lineage/fedora",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "base",
+      "required_by": [],
+      "after": []
+    },
+    {
       "name": "os-release",
       "kind": "capability",
       "build_only": false,
@@ -66,6 +114,14 @@
       "provider": "container-environment/runtime/podman",
       "required_by": [],
       "after": []
+    },
+    {
+      "name": "rpm",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "base",
+      "required_by": [],
+      "after": []
     }
   ],
   "overrides": [],
@@ -81,6 +137,11 @@
       "how": "lists"
     },
     {
+      "component": "base-image/fedora-container",
+      "by": "build-runner",
+      "how": "lists"
+    },
+    {
       "component": "container-environment/runtime/podman",
       "by": "build-runner",
       "how": "lists"
@@ -91,5 +152,5 @@
       "how": "lists"
     }
   ],
-  "suppressed": []
+  "skipped": []
 }

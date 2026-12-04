@@ -1,4 +1,4 @@
-source /ctx/lib/sign-helpers.sh
+source /ctx/lib/sign.helper.sh
 
 case "$OPT_TRUST" in
     shim | db) ;;

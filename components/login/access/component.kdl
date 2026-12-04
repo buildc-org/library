@@ -2,9 +2,17 @@ schema-version 1
 
 description "SSH login with supplied credentials"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 requires "ssh"
+
+on "distro/fedora" {
+    files "fedora/files"
+}
+
+on "lineage/debian" {
+    files "deb/files"
+}
 
 key "ssh" {
     generator "ssh-keygen"

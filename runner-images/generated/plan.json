@@ -31,12 +31,14 @@
         "path": "base-image/fedora-container",
         "defined": null,
         "image": "registry.fedoraproject.org/fedora:45",
-        "family": "fedora",
         "scap_content": "",
         "scap_pin": null,
         "signed": false,
         "verify": null,
         "provides": [
+          "rpm",
+          "distro/fedora",
+          "lineage/fedora",
           "package-manager/dnf5"
         ],
         "witnesses": {
@@ -52,10 +54,25 @@
           "podman": [
             "/usr/bin/podman"
           ]
-        },
-        "requires": [],
-        "satisfies": []
+        }
       },
+      "capabilities": [
+        "base-image",
+        "build-environment",
+        "build-environment/dnf",
+        "build-environment/enablerepo",
+        "build-environment/package-groups",
+        "buildah",
+        "container-builder",
+        "container-runtime",
+        "crun",
+        "distro/fedora",
+        "lineage/fedora",
+        "os-release",
+        "package-manager/dnf5",
+        "podman",
+        "rpm"
+      ],
       "targets": [
         {
           "name": "build-runner",
@@ -68,13 +85,57 @@
           "pr": true,
           "components": [
             {
+              "path": "base-image/fedora-container",
+              "variant": null,
+              "variant-default": false,
+              "description": "Fedora container base",
+              "options": {
+                "OPT_VERSION": "45"
+              },
+              "provides": [
+                "rpm",
+                "distro/fedora",
+                "lineage/fedora",
+                "package-manager/dnf5",
+                "base-image"
+              ],
+              "requires": [],
+              "prefers": {},
+              "met_by": {},
+              "witnessed": [
+                "/usr/bin/dnf5"
+              ],
+              "removes": [],
+              "files": {
+                "package-manager/dnf5": "/usr/bin/dnf5"
+              },
+              "packages": [],
+              "groups": [],
+              "gates": [],
+              "provenance": {
+                "defined": null,
+                "content": "1b4b344683082f0a6302e7f4b56d0bab1307534e1be6a6af2071d09e06aaf7f8",
+                "resolved": null,
+                "repo": false,
+                "imported": null
+              },
+              "origin": {
+                "how": "base"
+              },
+              "satisfies": [],
+              "refuses": []
+            },
+            {
               "path": "build-environment/dnf",
               "variant": null,
               "variant-default": false,
               "description": "Shared dnf build helpers",
               "options": {},
               "provides": [
-                "build-environment"
+                "build-environment",
+                "build-environment/dnf",
+                "build-environment/package-groups",
+                "build-environment/enablerepo"
               ],
               "requires": [],
               "prefers": {},
@@ -84,11 +145,11 @@
               "files": {},
               "packages": [],
               "groups": [],
-              "coprs": [],
+              "gates": [],
               "provenance": {
                 "defined": null,
-                "content": "a51dfd1a6c7fdbc8dcce8255a345cb99acec42c81641763af8b85094a10eed3a",
-                "resolved": "d2fd71d10e33e0b75d1008ae305056700d993912676256e1011ef771591f69b4",
+                "content": "6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522",
+                "resolved": "c593b75b01d012fac89bcbd3cfb0e28ebfdf096cf66152e22299b1f79a1c5985",
                 "repo": false,
                 "imported": null
               },
@@ -124,7 +185,7 @@
               "files": {},
               "packages": [],
               "groups": [],
-              "coprs": [],
+              "gates": [],
               "provenance": {
                 "defined": null,
                 "content": "403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d",
@@ -171,7 +232,6 @@
               },
               "packages": [
                 {
-                  "family": "fedora",
                   "names": [
                     "podman"
                   ],
@@ -179,10 +239,19 @@
                 }
               ],
               "groups": [],
-              "coprs": [],
+              "gates": [
+                {
+                  "names": [
+                    "lineage/debian"
+                  ],
+                  "absent": false,
+                  "included": false,
+                  "provider": null
+                }
+              ],
               "provenance": {
                 "defined": null,
-                "content": "0009bd0c5e9db16fe19f6f30592719e5e67c532f14cb406622d8e77dc6661fd0",
+                "content": "66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e",
                 "resolved": null,
                 "repo": false,
                 "imported": null
@@ -215,7 +284,6 @@
               },
               "packages": [
                 {
-                  "family": "fedora",
                   "names": [
                     "buildah"
                   ],
@@ -223,10 +291,10 @@
                 }
               ],
               "groups": [],
-              "coprs": [],
+              "gates": [],
               "provenance": {
                 "defined": null,
-                "content": "4b1ef9b97c821b0baeebf925ece375ffae96eb4372dd16272ab3a9e5f462d1d7",
+                "content": "2556e3906f323465112f96bb5d6292d307bc4e8087b85bf1402375a743c69d0f",
                 "resolved": null,
                 "repo": false,
                 "imported": null
@@ -252,7 +320,7 @@
               "files": {},
               "packages": [],
               "groups": [],
-              "coprs": [],
+              "gates": [],
               "provenance": {
                 "defined": null,
                 "content": null,
@@ -267,7 +335,7 @@
               "refuses": []
             }
           ],
-          "suppressed": [],
+          "skipped": [],
           "secrets": [],
           "contract_files": [
             "/usr/bin/dnf5",
@@ -286,11 +354,10 @@
             "containerfile": "generated/build-runner/Containerfile",
             "uki": false,
             "backend": "buildah",
-            "family": "fedora",
             "base": "registry.fedoraproject.org/fedora:45",
             "args": [
               "TARGET=build-runner",
-              "COMPONENT_HASHES=build-environment/dnf|a51dfd1a6c7fdbc8dcce8255a345cb99acec42c81641763af8b85094a10eed3a os-release|403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d container-environment/runtime/podman|0009bd0c5e9db16fe19f6f30592719e5e67c532f14cb406622d8e77dc6661fd0 container-environment/builder/buildah|4b1ef9b97c821b0baeebf925ece375ffae96eb4372dd16272ab3a9e5f462d1d7",
+              "COMPONENT_HASHES=base-image/fedora-container|1b4b344683082f0a6302e7f4b56d0bab1307534e1be6a6af2071d09e06aaf7f8 build-environment/dnf|6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522 os-release|403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d container-environment/runtime/podman|66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e container-environment/builder/buildah|2556e3906f323465112f96bb5d6292d307bc4e8087b85bf1402375a743c69d0f",
               "ASSET_RESOLUTIONS=",
               "BASE_DECLARED=registry.fedoraproject.org/fedora:45"
             ],

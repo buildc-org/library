@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Print the named components and everything they require, for one family.
+"""Print the named components and everything they require, on one base.
 
 An image that holds only a diff can fail on an unmet requirement, so the
 closure adds a provider for each requirement. Run from the library root.
 
-    closure.py <family> <base> <name>...
-    closure.py --split <family> <base> <name>...
+    closure.py <base> <name>...
+    closure.py --split <base> <name>...
     closure.py --features
 
 `--split` prints `<image> <component>` lines for the collection leg. Image 0
@@ -29,8 +29,9 @@ A tree entry for a component that the tree already lists fails `buildc check`.
 No listed component is printed. The requirements of that component are still
 closed over. A component path resolves the default of the option it names.
 
-A `key` node provides `<kind>-key`. A component without `targets` targets every
-family.
+A `key` node provides `<kind>-key`. A component without `targets` builds on
+every base. A `targets` line and an `on` gate read the names that the base
+component provides.
 """
 
 import re
@@ -90,7 +91,7 @@ MANIFEST = {
     "provides", "requires", "after", "removes", "overrides", "mode", "key",
     "secret", "arg", "helpers", "allow-verify", "refuses", "collects",
     "contributes", "fragment", "option", "variant", "default-variant", "asset",
-    "permissions", "packages", "package-groups", "copr", "satisfies", "on", "base",
+    "permissions", "packages", "package-groups", "satisfies", "on", "base",
 }
 
 
@@ -131,7 +132,7 @@ def kdl(text):
     return root["children"]
 
 
-def tree_paths(text, at, family, options):
+def tree_paths(text, at, provided, options):
     """Return every component path that one component lists.
 
     A bare child resolves below the current context. The context starts at the
@@ -139,9 +140,9 @@ def tree_paths(text, at, family, options):
     the current context. Its children resolve below the result. A path that
     starts with `/` resolves from the top. A `{option}` segment reads the
     option's default. A segment whose option has no default stays as written. A
-    node under an `on` gate is read only for a family that the gate names. An
-    empty family reads every gate. A returned path may name no component in the
-    library.
+    node under an `on` gate is read only if `provided` holds a name that the gate
+    provided. An empty `provided` reads every gate. A returned path may name no
+    component in the library.
     """
     out = set()
 
@@ -168,7 +169,7 @@ def tree_paths(text, at, family, options):
         name = node["name"]
         if name == "on":
             gate = set(node["args"])
-            if family and gate and family not in gate:
+            if provided and gate and not gate & provided:
                 return
             for child in node["children"]:
                 walk(child, current)
@@ -226,9 +227,7 @@ def base_needs(components, image):
     for name, manifest, text in manifests(components):
         if not is_base(text) or reference(text) != wanted:
             continue
-        # A base lists the components every image on it needs. The base's paths
-        # are read for every family.
-        _, provides, requires, paths = read(manifest, name, "")
+        _, provides, requires, paths = read(manifest, name, set())
         matches.append((manifest.parent, (sorted(provides), sorted(requires), sorted(paths))))
     if not matches:
         sys.exit(f"closure.py: no base component under {components} builds from {wanted}")
@@ -238,11 +237,11 @@ def base_needs(components, image):
     return matches[0][1]
 
 
-def targets(component, family):
-    return not component[0] or family in component[0]
+def targets(component, provided):
+    return not component[0] or bool(component[0] & provided)
 
 
-def read(path, name, family):
+def read(path, name, provided):
     text = path.read_text()
     targeted, provides, options = set(), set(), {}
     for parents, node, args in nodes(text):
@@ -257,7 +256,7 @@ def read(path, name, family):
             provides.add(args[0] + "-key")
     lists = declared(text, top=False)
     provides.update(lists["provides"])
-    return targeted, provides, set(lists["requires"]), tree_paths(text, name, family, options)
+    return targeted, provides, set(lists["requires"]), tree_paths(text, name, provided, options)
 
 
 def listed(components, base_paths, names):
@@ -277,12 +276,12 @@ def listed(components, base_paths, names):
     return out
 
 
-def split(components, family, names):
+def split(components, provided, names):
     """Split the named components into images that each hold one provider of
     anything. A component joins the first image that provides none of what it
     provides."""
     images = []
-    for name in sorted(n for n in names if n in components and targets(components[n], family)):
+    for name in sorted(n for n in names if n in components and targets(components[n], provided)):
         for members, held in images:
             if not components[name][1] & held:
                 members.append(name)
@@ -377,60 +376,57 @@ def main(argv):
         return
     splitting = argv[1:2] == ["--split"]
     argv = [argv[0]] + argv[2:] if splitting else argv
-    if len(argv) < 3:
+    if len(argv) < 2:
         sys.exit(__doc__)
-    family, base, wanted = argv[1], argv[2], argv[3:]
+    base, wanted = argv[1], argv[2:]
+    needs = base_needs(COMPONENTS, base)
+    provided = set(needs[0])
 
     components = {}
     declared_provides = {}
     for name, manifest, text in manifests(COMPONENTS):
         if is_base(text):
             continue
-        components[name] = read(manifest, name, family)
+        components[name] = read(manifest, name, provided)
         declared_provides[name] = set(components[name][1])
-        # The component name is one of its capabilities. A requirement can name the component.
         components[name][1].add(name)
 
-    needs = base_needs(COMPONENTS, base)
-    base_provides = set(needs[0])
 
     def covered(name):
-        # A component that declares no capability still adds its packages. The
-        # base never covers that component.
         provides = declared_provides[name]
-        return bool(provides) and provides <= base_provides
+        return bool(provides) and provides <= provided
 
     wanted = [name for name in wanted if name not in components or not covered(name)]
     if not splitting:
-        for name in close(components, family, needs, wanted):
+        for name in close(components, provided, needs, wanted):
             print(name)
         return
-    first, *rest = split(components, family, wanted)
+    first, *rest = split(components, provided, wanted)
     texts = {
         name: manifest.read_text()
         for name, manifest, _ in manifests(COMPONENTS)
         if name in components
     }
     pair_collectors([first] + rest, texts)
-    for name in close(components, family, needs, first):
+    for name in close(components, provided, needs, first):
         print(f"0 {name}")
     for index, alternates in enumerate(rest, 1):
-        for name in close(components, family, needs, alternates):
+        for name in close(components, provided, needs, alternates):
             print(f"{index} {name}")
 
 
-def close(components, family, needs, wanted):
+def close(components, provided, needs, wanted):
     _, base_requires, base_paths = needs
     provider = {}
     for name in sorted(components):
         provides = components[name][1]
-        if not targets(components[name], family):
+        if not targets(components[name], provided):
             continue
         for capability in sorted(provides):
             provider.setdefault(capability, name)
 
     for name in wanted:
-        if name in components and targets(components[name], family):
+        if name in components and targets(components[name], provided):
             for capability in components[name][1]:
                 provider[capability] = name
 
@@ -463,7 +459,7 @@ def close(components, family, needs, wanted):
         if seeded:
             visit(seeded)
     for name in wanted:
-        if name in components and targets(components[name], family):
+        if name in components and targets(components[name], provided):
             visit(name)
     return [name for name in order if name not in brought]
 

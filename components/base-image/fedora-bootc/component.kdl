@@ -3,6 +3,9 @@ schema-version 1
 description "Fedora bootc base image"
 
 provides {
+    "rpm"
+    "distro/fedora"
+    "lineage/fedora"
     "rechunking"
     "luks-initramfs"
     "initramfs-generation" witness="/usr/bin/dracut"
@@ -19,7 +22,10 @@ provides {
 component "/build-environment/dnf"
 
 base "quay.io/fedora/fedora-bootc:{version}" {
-    family "fedora"
+    filesystem "xfs"
+    composefs #false
+    generic-image #false
+    admin-group "wheel"
     bootloader "grub2"
     scap-content "ssg-fedora-ds.xml" {
         pin {

@@ -2,7 +2,7 @@ schema-version 1
 
 description "Debian build environment"
 
-targets "debian" "ubuntu"
+targets "lineage/debian"
 
 permissions {
     scripts {
@@ -11,5 +11,6 @@ permissions {
 }
 
 provides "build-environment" exclusive=#true
+provides "build-environment/apt"
 
-helpers "lib/family.sh"
+helpers "lib/packages.helper.sh"

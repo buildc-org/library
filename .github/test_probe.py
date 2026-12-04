@@ -13,6 +13,8 @@ description "A base"
 
 provides {
     "rechunking"
+    "rpm"
+    "distro/fedora"
     "ssh" witness="/usr/sbin/sshd"
 }
 
@@ -20,9 +22,7 @@ component "/" {
     os-release
 }
 
-base "example.invalid/base:{version}" {
-    family "fedora"
-}
+base "example.invalid/base:{version}"
 
 option "version" type="string" {
     default "1"
@@ -51,7 +51,7 @@ class Probe(unittest.TestCase):
                    'component "/helper"\n')
         self.write("helper", 'provides "helper" witness="/usr/bin/helper"\n')
         self.write("tool", 'provides "tool" witness="/usr/bin/tool"\n')
-        self.write("deb-tool", 'targets "debian"\nprovides "apt" witness="/usr/bin/apt-get"\n')
+        self.write("deb-tool", 'targets "distro/debian"\nprovides "apt" witness="/usr/bin/apt-get"\n')
         self.write("bootc-base", 'provides "bootc" witness="/usr/bin/bootc"\n')
         bases, components = library()
         return witnesses("base-image/example", bases, components)
@@ -64,10 +64,10 @@ class Probe(unittest.TestCase):
         self.assertNotIn("bootc", self.measured('requires "bootc"\n'))
         self.assertNotIn("bootc", self.measured('requires "bootc-base"\n'))
 
-    def test_a_component_for_another_family_is_never_measured(self):
+    def test_a_component_for_another_distribution_is_never_measured(self):
         self.assertNotIn("apt", self.measured())
 
-    def test_the_base_and_a_family_component_are_measured(self):
+    def test_the_base_and_an_untargeted_component_are_measured(self):
         self.assertEqual(self.measured(), {
             "ssh": ["/usr/sbin/sshd"],
             "tool": ["/usr/bin/tool"],
@@ -88,7 +88,7 @@ class Probe(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             main(["probe.py", "list"])
-        self.assertEqual(out.getvalue(), "base-image/example|example.invalid/base:1|fedora|"
+        self.assertEqual(out.getvalue(), "base-image/example|example.invalid/base:1|rpm|"
                          "/usr/bin/bootc /usr/bin/tool /usr/sbin/sshd|-\n")
 
     def test_a_package_backed_capability_records_its_version(self):
@@ -127,14 +127,15 @@ class Probe(unittest.TestCase):
         self.assertIn("records `libostree-1-1` 2025.3", out.getvalue())
 
     def test_a_base_that_loses_every_name_keeps_no_empty_block(self):
-        text = BASE.replace('    "rechunking"\n', "")
+        text = BASE.replace('    "rechunking"\n    "rpm"\n    "distro/fedora"\n', "")
         corrected, _ = correct("m", text, {"ssh": ["/usr/sbin/sshd"]}, set())
         self.assertNotIn("provides", corrected)
 
     def test_a_shipped_name_is_added_and_a_missing_one_removed(self):
         found = {"ssh": ["/usr/sbin/sshd"], "tool": ["/usr/bin/tool"]}
         text, said = correct("m", BASE, found, {"/usr/bin/tool"})
-        self.assertIn('provides {\n    "rechunking"\n    "tool" witness="/usr/bin/tool"\n}\n', text)
+        self.assertIn('provides {\n    "rechunking"\n    "rpm"\n    "distro/fedora"\n'
+                      '    "tool" witness="/usr/bin/tool"\n}\n', text)
         self.assertEqual(said, "`m` `provides` loses `ssh` and gains `tool`")
 
     def test_a_matching_base_is_left_alone(self):

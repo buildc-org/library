@@ -48,7 +48,7 @@ jobs:
           said=""
           skipped=""
           failed=""
-          while IFS='|' read -r dir image family paths packages; do
+          while IFS='|' read -r dir image format paths packages; do
             [ "${paths}" != "-" ] || paths=""
             [ "${packages}" != "-" ] || packages=""
             if ! refused="$(podman pull -q "${image}" 2>&1 > /dev/null)"; then
@@ -64,7 +64,7 @@ jobs:
             fi
             measured="$(podman run --rm \
               -v "${PWD}/.github/probe-image.sh:/probe-image.sh:ro" \
-              --env "PATHS=${paths}" --env "PACKAGES=${packages}" --env "FAMILY=${family}" \
+              --env "PATHS=${paths}" --env "PACKAGES=${packages}" --env "FORMAT=${format}" \
               "${image}" bash /probe-image.sh)"
             present=()
             versions=()

@@ -2,7 +2,7 @@ schema-version 1
 
 description "AppArmor confinement policy"
 
-targets "debian" "ubuntu"
+targets "lineage/debian"
 
 provides "apparmor-policy" witness="/usr/sbin/apparmor_parser"
 

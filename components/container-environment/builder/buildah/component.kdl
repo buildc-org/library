@@ -2,7 +2,7 @@ schema-version 1
 
 description "Buildah image builder"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 provides "buildah" witness="/usr/bin/buildah" package="buildah"
 provides "container-builder"

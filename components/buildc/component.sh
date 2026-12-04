@@ -1,4 +1,4 @@
-source /ctx/lib/fetch-helpers.sh
+source /ctx/lib/fetch.helper.sh
 
 fetch_extract "$ASSET_BUILDC_URL" "$ASSET_BUILDC_SHA256" /tmp/buildc
 install -D -m755 /tmp/buildc/buildc /usr/bin/buildc

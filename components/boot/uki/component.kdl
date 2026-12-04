@@ -2,7 +2,7 @@ schema-version 1
 
 description "Signed unified kernel image boot chain"
 
-targets "fedora"
+targets "distro/fedora"
 
 provides "boot-chain-uki" witness="/boot/EFI/systemd/systemd-bootx64.efi"
 
@@ -32,7 +32,7 @@ option "trust" type="string" {
     default ""
 }
 
-on "fedora" {
+on "distro/fedora" {
     packages {
         "systemd-ukify"
         "binutils"

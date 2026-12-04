@@ -2,7 +2,7 @@ schema-version 1
 
 description "Applies SCAP remediation at build time"
 
-targets "fedora" "rhel"
+targets "lineage/fedora"
 
 permissions {
     scripts {

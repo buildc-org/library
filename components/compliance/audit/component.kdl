@@ -2,16 +2,18 @@ schema-version 1
 
 description "Audit logging for privileged actions"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
 requires "build-environment"
 
-on "fedora" "rhel" {
+on "lineage/fedora" {
     packages "audit"
+    files "rpm/files"
 }
 
-on "debian" "ubuntu" {
+on "lineage/debian" {
     packages "auditd"
+    files "deb/files"
 }
 
 mode "/etc/audit/rules.d/access.rules" "0600"
@@ -28,7 +30,7 @@ mode "/etc/audit/rules.d/privileged.rules" "0600"
 mode "/etc/audit/rules.d/setgid.rules" "0600"
 mode "/etc/audit/rules.d/setuid.rules" "0600"
 
-on "fedora" "rhel" {
+on "lineage/fedora" {
     satisfies {
         stig "SRG-OS-000057-GPOS-00027" \
             "SRG-OS-000004-GPOS-00004" \

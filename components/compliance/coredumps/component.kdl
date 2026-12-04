@@ -2,9 +2,9 @@ schema-version 1
 
 description "Disables core dumps"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
-on "fedora" "rhel" {
+on "lineage/fedora" {
     satisfies {
         pci-dss "Req-3.2"
     }
