@@ -4,6 +4,9 @@ schema-version 1
 description "Debian bootc base image"
 
 provides {
+    "deb"
+    "distro/debian"
+    "lineage/debian"
     "package-manager/apt" witness="/usr/bin/apt-get"
     "libostree" package="libostree-1-1" version="2026.6"
 }
@@ -12,7 +15,10 @@ component "/build-environment/apt"
 component "/bootc-base/apt"
 
 base "docker.io/library/debian:{version}" {
-    family "debian"
+    filesystem "ext4"
+    composefs #true
+    generic-image #true
+    admin-group "sudo"
     bootloader "grub2" "systemd"
 }
 

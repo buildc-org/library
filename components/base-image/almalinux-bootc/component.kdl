@@ -3,6 +3,9 @@ schema-version 1
 description "AlmaLinux bootc base image"
 
 provides {
+    "rpm"
+    "distro/almalinux"
+    "lineage/fedora"
     "rechunking"
     "initramfs-generation" witness="/usr/bin/dracut"
     "selinux-policy" witness="/usr/sbin/semodule"
@@ -19,7 +22,10 @@ provides {
 component "/build-environment/dnf"
 
 base "quay.io/almalinuxorg/almalinux-bootc:{version}" {
-    family "rhel"
+    filesystem "xfs"
+    composefs #false
+    generic-image #false
+    admin-group "wheel"
     bootloader "grub2"
     scap-content "ssg-almalinux10-ds.xml"
 }

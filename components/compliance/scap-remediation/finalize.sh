@@ -25,7 +25,7 @@ else
         echo "scap-remediation: $((${#scap_unselect[@]} / 2)) rules left to their owners"
     fi
 
-    # A failing rule makes oscap-im exit non-zero, so the hook checks the report file instead of the exit status.
+    # A failing rule makes oscap-im exit non-zero. The hook therefore checks the report file instead of the exit status.
     oscap-im --profile "${scap_profile}" "${scap_tailoring[@]}" \
         --results-arf /tmp/buildc-scap-arf.xml "${SCAP_CONTENT}" || true
     [ -s /tmp/buildc-scap-arf.xml ] || {
@@ -33,7 +33,7 @@ else
         exit 1
     }
 
-    # grep -c exits 1 on a zero count, so the zero value is kept for the check below.
+    # grep -c exits 1 on a zero count. The zero value is therefore kept for the check below.
     scap_evaluated="$(grep -o '<result>[a-z]*</result>' /tmp/buildc-scap-arf.xml \
         | grep -cv 'notselected' || true)"
     echo "scap-remediation: ${scap_evaluated} rules evaluated for ${scap_profile}"
@@ -43,7 +43,7 @@ else
         exit 1
     fi
 
-    # rpm -qa still exits 0 on a corrupt rpm database and prints the corruption on stderr, so this hook reads stderr.
+    # rpm -qa still exits 0 on a corrupt rpm database and prints the corruption on stderr. This hook therefore reads stderr.
     scap_rpmdb="$(rpm -qa 2>&1 > /dev/null)"
     if [ -n "${scap_rpmdb}" ]; then
         echo "scap-remediation: the rpm database is unreadable after remediation"

@@ -5,9 +5,10 @@ from what its image ships. Run from the library root.
     probe.py list
     probe.py correct <base directory> <present path>... [--version <package>=<version>]...
 
-`list` prints one `<base directory>|<image>|<family>|<paths>|<packages>` line
-for each base component. The paths are the witnesses that the base declares or
-that a component targeting its family declares. The public half of a key
+`list` prints one `<base directory>|<image>|<format>|<paths>|<packages>` line
+for each base component. The format is `rpm` or `deb`, whichever the base
+provides. The paths are the witnesses that the base declares or that a
+component targeting a name the base provides declares. The public half of a key
 witnesses the key's `<kind>-key` capability. The packages are the packages
 whose versions measure a provided capability. An empty field is `-`.
 
@@ -31,7 +32,6 @@ from closure import COMPONENTS, declared, is_base, listed, manifests, read, refe
 WITNESS = re.compile(r'^\s*(?:provides\s+)?"([^"]+)"[^\n]*?\bwitness="([^"]+)"', re.M)
 KEY = re.compile(r'^\s*key\s+"([^"]+)"\s*\{[^}]*?^\s*public\s+"([^"]+)"', re.M | re.S)
 PACKAGE = re.compile(r'^\s*(?:provides\s+)?"([^"]+)"[^\n]*?\bpackage="([^"]+)"', re.M)
-FAMILY = re.compile(r'^\s*family\s+"([^"]+)"', re.M)
 BLOCK = re.compile(r"^provides \{\n(.*?)^\}\n", re.M | re.S)
 LINE = re.compile(r"^provides\s+\"", re.M)
 
@@ -52,10 +52,9 @@ def packages(text):
     return dict(PACKAGE.findall(text))
 
 
-def family(text):
-    """Return the family that a base manifest declares."""
-    found = FAMILY.search(text)
-    return found.group(1) if found else ""
+def package_format(provided):
+    """Return `rpm` or `deb`, whichever a base provides."""
+    return next((name for name in ("rpm", "deb") if name in provided), "")
 
 
 def library():
@@ -63,9 +62,9 @@ def library():
     bases, components = {}, {}
     for name, manifest, text in manifests(COMPONENTS):
         if is_base(text):
-            bases[name] = (text, read(manifest, name, ""))
+            bases[name] = (text, read(manifest, name, set()))
         else:
-            components[name] = (read(manifest, name, ""), pairs(text))
+            components[name] = (read(manifest, name, set()), pairs(text))
     return bases, components
 
 
@@ -75,7 +74,6 @@ def witnesses(base, bases, components):
     component that meets a base requirement stands in for the base. The base
     never claims what either provides."""
     text, base_parts = bases[base]
-    declared_family = FAMILY.search(text)
     brought = listed({name: held for name, (held, _) in components.items()},
                        base_parts[3], [])
     found = {}
@@ -88,7 +86,7 @@ def witnesses(base, bases, components):
 
     add(pairs(text))
     for name, (candidate, witnessed) in components.items():
-        if declared_family and not targets(candidate, declared_family.group(1)):
+        if not targets(candidate, base_parts[1]):
             continue
         stands_in = any(name == req or any(meets(has, req) for has in candidate[1])
                         for req in base_parts[2])
@@ -179,7 +177,7 @@ def main(argv):
         for base in bases:
             paths = sorted({p for held in witnesses(base, bases, components).values() for p in held})
             measured_packages = sorted(set(packages(bases[base][0]).values()))
-            print("|".join([base, reference(bases[base][0]), family(bases[base][0]) or "-",
+            print("|".join([base, reference(bases[base][0]), package_format(bases[base][1][1]) or "-",
                             " ".join(paths) or "-", " ".join(measured_packages) or "-"]))
         return
     if argv[1:2] != ["correct"] or len(argv) < 3:

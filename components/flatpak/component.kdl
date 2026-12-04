@@ -2,10 +2,10 @@ schema-version 1
 
 description "Installs Flatpak and updates its apps daily"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
 packages "flatpak"
 
-provides "flatpak" witness="/usr/bin/flatpak"
+provides "flatpak" witness="/usr/bin/flatpak" replace=#false
 
 component "/flatpak/install"

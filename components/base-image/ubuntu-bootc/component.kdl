@@ -3,6 +3,9 @@ schema-version 1
 description "Ubuntu bootc base image"
 
 provides {
+    "deb"
+    "distro/ubuntu"
+    "lineage/debian"
     "package-manager/apt" witness="/usr/bin/apt-get"
     "libostree" package="libostree-1-1" version="2025.7"
 }
@@ -11,7 +14,10 @@ component "/build-environment/apt"
 component "/bootc-base/apt"
 
 base "docker.io/library/ubuntu:{version}" {
-    family "ubuntu"
+    filesystem "ext4"
+    composefs #true
+    generic-image #true
+    admin-group "sudo"
     bootloader "grub2" "systemd"
 }
 

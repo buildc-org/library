@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euxo pipefail
 
-source /ctx/lib/family.sh
-source /ctx/lib/fetch-helpers.sh
+source /ctx/lib/packages.helper.sh
+source /ctx/lib/fetch.helper.sh
 
 DEST="${DESTDIR:-/}"
 DEST="${DEST%/}"

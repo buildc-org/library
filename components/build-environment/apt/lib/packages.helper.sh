@@ -29,7 +29,7 @@ add_repo() {
     add_repo_source "$id" "$uri" "$suite" "$components" "$at/$id.$ext"
 }
 
-# Some vendors ship the repository key as a .deb package, so this form verifies and extracts one.
+# Some vendors ship the repository key as a .deb package. This form therefore verifies and extracts such a package.
 add_repo_keyring() {
     local id="$1" uri="$2" suite="$3" components="$4" keyring_url="$5" keyring_sha="$6" member="$7"
     local at=/usr/share/keyrings tmp name ext

@@ -3,14 +3,15 @@ schema-version 1
 description "Fedora container base"
 
 provides {
+    "rpm"
+    "distro/fedora"
+    "lineage/fedora"
     "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5"
 }
 
 component "/build-environment/dnf"
 
-base "registry.fedoraproject.org/fedora:{version}" {
-    family "fedora"
-}
+base "registry.fedoraproject.org/fedora:{version}"
 
 option "version" type="string" {
     default "45"

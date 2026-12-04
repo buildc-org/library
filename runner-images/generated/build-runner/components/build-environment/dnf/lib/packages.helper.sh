@@ -12,8 +12,8 @@ install_packages() {
     if [ -n "${BUILDC_ENABLE_REPO:-}" ]; then
         args+=(--enablerepo="$BUILDC_ENABLE_REPO")
     fi
-    dnf install -y "${args[@]}" "$@"
-    # An upgrade of systemd puts the real systemctl binary back, so the stub is re-applied after every install.
+    # A declared `name=version` reaches dnf as `name-version`, the spelling dnf reads as a version.
+    dnf install -y "${args[@]}" "${@/=/-}"
     stash_systemctl
 }
 
@@ -31,17 +31,22 @@ enable_copr() {
     dnf5 -y copr disable "$1"
 }
 
+copr_repo_id() {
+    local owner="${1%%/*}" project="${1#*/}"
+    echo "copr:copr.fedorainfracloud.org:${owner}:${project}"
+}
+
 add_disabled_repo() {
     dnf5 config-manager addrepo --from-repofile="$1"
     dnf5 config-manager setopt "${REPO_ID:?add_disabled_repo needs REPO_ID set}.enabled=0"
 }
 
-# This form pins the key and priority, and it keeps an enabled state that the base image already set.
+# This form pins the key and priority and keeps an enabled state that the base image already set.
 add_pinned_repo() {
     local repo_id="$1" repo_file="$2" key_url="$3" key_sha="$4" key_path="$5" priority="$6"
     local added=0 info repo_file_name="${repo_file##*/}"
 
-    source /ctx/lib/fetch-helpers.sh
+    source /ctx/lib/fetch.helper.sh
     if [ ! -f "/etc/yum.repos.d/${repo_file_name}" ]; then
         dnf5 config-manager addrepo --from-repofile="$repo_file"
         added=1

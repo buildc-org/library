@@ -2,7 +2,7 @@ schema-version 1
 
 description "GNOME desktop environment"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
 provides {
     "graphical-session"
@@ -59,7 +59,7 @@ packages {
     "bluez"
 }
 
-on "fedora" "debian" "ubuntu" {
+on "distro/fedora" "lineage/debian" {
     packages {
         "gnome-backgrounds"
         "yelp"
@@ -72,10 +72,10 @@ on "fedora" "debian" "ubuntu" {
         "simple-scan"
     }
 }
-on "fedora" {
+on "distro/fedora" {
     packages "systemd-oomd-defaults" "sushi"
 }
-on "fedora" "rhel" {
+on "lineage/fedora" {
     packages {
         "gdm"
         "gnome-session-wayland-session"
@@ -91,7 +91,7 @@ on "fedora" "rhel" {
         "google-noto-color-emoji-fonts"
     }
 }
-on "debian" "ubuntu" {
+on "lineage/debian" {
     packages {
         "gdm3"
         "libpam-gnome-keyring"
@@ -106,4 +106,5 @@ on "debian" "ubuntu" {
         "fonts-noto-core"
         "fonts-noto-color-emoji"
     }
+    script "deb/component.sh"
 }

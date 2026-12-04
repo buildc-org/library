@@ -2,14 +2,16 @@ schema-version 1
 
 description "Account lockout and password quality"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
-on "debian" "ubuntu" {
+on "lineage/debian" {
     packages "libpam-pwquality" "cracklib-runtime"
+    files "deb/files"
+    finalize-script "deb/finalize.sh"
 }
 
 
-on "fedora" "rhel" {
+on "lineage/fedora" {
     satisfies {
         stig "SRG-OS-000071-GPOS-00039" \
             "SRG-OS-000072-GPOS-00040" \

@@ -2,9 +2,9 @@ schema-version 1
 
 description "Expires inactive accounts after 30 days"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
-on "fedora" "rhel" {
+on "lineage/fedora" {
     satisfies {
         pci-dss "Req-8.1.4"
     }

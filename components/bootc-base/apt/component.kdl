@@ -2,7 +2,7 @@ schema-version 1
 
 description "Adds bootc to Debian-based images"
 
-targets "debian" "ubuntu"
+targets "lineage/debian"
 
 permissions {
     scripts {
@@ -121,7 +121,7 @@ packages {
     "tpm2-tools"
 }
 
-on "debian" { packages "linux-image-amd64" "firmware-linux-free" }
-on "ubuntu" { packages "linux-image-generic" "linux-firmware-minimal" }
+on "distro/debian" { packages "linux-image-amd64" "firmware-linux-free" }
+on "distro/ubuntu" { packages "linux-image-generic" "linux-firmware-minimal" }
 
 fragment position="after"

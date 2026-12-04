@@ -2,7 +2,7 @@ schema-version 1
 
 description "Common CLI utilities"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 packages {
     "bash-completion"
@@ -16,5 +16,5 @@ packages {
     "zip"
 }
 
-on "fedora" { packages "7zip-standalone" "bsdunzip" "vim-enhanced" }
-on "debian" "ubuntu" { packages "7zip" "libarchive-tools" "vim" }
+on "distro/fedora" { packages "7zip-standalone" "bsdunzip" "vim-enhanced" }
+on "lineage/debian" { packages "7zip" "libarchive-tools" "vim" }

@@ -2,9 +2,14 @@ schema-version 1
 
 description "Restricts su to the admin group"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
-on "fedora" "rhel" {
+on "lineage/debian" {
+    script "deb/component.sh"
+}
+
+on "lineage/fedora" {
+    script "rpm/component.sh"
     satisfies {
         stig "SRG-OS-000312-GPOS-00123"
     }
