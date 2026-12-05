@@ -11,4 +11,4 @@ option "flatpaks" type="list" {
     default
 }
 
-component "/flatpak/install"
+"../install"

@@ -9,7 +9,7 @@ provides {
     "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5"
 }
 
-component "/build-environment/dnf"
+build-environment.dnf
 
 base "registry.fedoraproject.org/fedora:{version}"
 
