@@ -8,4 +8,4 @@ packages "flatpak"
 
 provides "flatpak" witness="/usr/bin/flatpak" replace=#false
 
-component "/flatpak/install"
+install
