@@ -18,9 +18,7 @@ provides {
     "ssh" witness="/usr/sbin/sshd"
 }
 
-component "/" {
-    os-release
-}
+os-release
 
 base "example.invalid/base:{version}"
 
@@ -46,9 +44,9 @@ class Probe(unittest.TestCase):
         (directory / "component.kdl").write_text(text)
 
     def measured(self, requires=""):
-        self.write("base-image/example", BASE.replace('component "/"', f'{requires}component "/"'))
+        self.write("base-image/example", BASE.replace("os-release", f"{requires}os-release"))
         self.write("os-release", 'provides "os-release" witness="/usr/lib/os-release"\n'
-                   'component "/helper"\n')
+                   'helper\n')
         self.write("helper", 'provides "helper" witness="/usr/bin/helper"\n')
         self.write("tool", 'provides "tool" witness="/usr/bin/tool"\n')
         self.write("deb-tool", 'targets "distro/debian"\nprovides "apt" witness="/usr/bin/apt-get"\n')
@@ -143,13 +141,13 @@ class Probe(unittest.TestCase):
         self.assertEqual(correct("m", BASE, found, {"/usr/sbin/sshd"}), (BASE, ""))
 
     def test_a_base_without_provides_gains_a_block(self):
-        text = BASE.replace(BASE[BASE.index("provides"):BASE.index("component")], "")
+        text = BASE.replace(BASE[BASE.index("provides"):BASE.index("os-release")], "")
         corrected, _ = correct("m", text, {"tool": ["/usr/bin/tool"]}, {"/usr/bin/tool"})
         self.assertIn('provides {\n    "tool" witness="/usr/bin/tool"\n}\n', corrected)
-        self.assertIn('component "/" {\n    os-release\n}', corrected)
+        self.assertIn("\nos-release\n", corrected)
 
     def test_a_line_form_provides_is_refused(self):
-        text = BASE.replace(BASE[BASE.index("provides"):BASE.index("component")],
+        text = BASE.replace(BASE[BASE.index("provides"):BASE.index("os-release")],
                             'provides "ssh" witness="/usr/sbin/sshd"\n\n')
         with self.assertRaises(SystemExit):
             correct("m", text, {"ssh": ["/usr/sbin/sshd"]}, set())

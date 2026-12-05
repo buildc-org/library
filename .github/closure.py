@@ -120,9 +120,16 @@ def kdl(text):
                 stack[-1]["children"].append(current)
             current = None
         elif token.startswith('"'):
+            value = token[1:-1]
             if current is None:
-                current = {"name": "", "args": [], "children": []}
-            current["args"].append(token[1:-1])
+                path = any(char in value for char in "/.{") or value in (".", "..")
+                current = {
+                    "name": value if path else "",
+                    "args": [] if path else [value],
+                    "children": [],
+                }
+            else:
+                current["args"].append(value)
         elif current is None:
             current = {"name": token, "args": [], "children": []}
         else:
@@ -132,17 +139,25 @@ def kdl(text):
     return root["children"]
 
 
-def tree_paths(text, at, provided, options):
+def tree_of(manifest, name):
+    """Return the components folder that holds the manifest of `name`."""
+    root = manifest.parent
+    for _ in (part for part in name.split("/") if part):
+        root = root.parent
+    return root
+
+
+def tree_paths(text, at, provided, options, tree):
     """Return every component path that one component lists.
 
-    A bare child resolves below the current context. The context starts at the
-    listing component's path. `component "<path>"` resolves its path against
-    the current context. Its children resolve below the result. A path that
-    starts with `/` resolves from the top. A `{option}` segment reads the
-    option's default. A segment whose option has no default stays as written. A
-    node under an `on` gate is read only if `provided` holds a name that the gate
-    provided. An empty `provided` reads every gate. A returned path may name no
-    component in the library.
+    A node's name is one or more path segments joined by dots. A bare name
+    resolves below the current context first and then at the library root. A
+    quoted name that starts with `/` resolves from the top, and `..` steps up
+    one segment. A `{option}` segment reads the option's default. A segment
+    whose option has no default stays as written. A node under an `on` gate is
+    read only if `provided` holds a name that the gate provided. An empty
+    `provided` reads every gate. A returned path may name no component in the
+    library.
     """
     out = set()
 
@@ -165,22 +180,28 @@ def tree_paths(text, at, provided, options):
             parts.append(part)
         return "/".join(parts)
 
-    def walk(node, current):
+    def inline(node):
+        return any(
+            child["name"] in MANIFEST and (child["args"] or child["children"])
+            for child in node["children"]
+        )
+
+    def walk(node, current, rooted):
         name = node["name"]
         if name == "on":
             gate = set(node["args"])
             if provided and gate and not gate & provided:
                 return
             for child in node["children"]:
-                walk(child, current)
+                walk(child, current, rooted)
             return
-        if name == "component":
-            raw = value(node["args"][0]) if node["args"] else ""
+        if "/" in name or name in (".", ".."):
+            raw = value(name)
             here = context(current, raw)
             if raw.rsplit("/", 1)[-1] not in ("", ".", ".."):
                 out.add(here)
             for child in node["children"]:
-                walk(child, here)
+                walk(child, here, True)
             return
         if name in MANIFEST or node["args"]:
             return
@@ -189,13 +210,20 @@ def tree_paths(text, at, provided, options):
             for child in node["children"]
         ):
             return
-        here = f"{current}/{name}".strip("/")
+        path = value(name).replace(".", "/")
+        local = f"{current}/{path}".strip("/")
+        if rooted or inline(node) or (tree / local).is_dir():
+            here = local
+            here_rooted = rooted or inline(node)
+        else:
+            here = path
+            here_rooted = True
         out.add(here)
         for child in node["children"]:
-            walk(child, here)
+            walk(child, here, here_rooted)
 
     for node in kdl(text):
-        walk(node, at)
+        walk(node, at, False)
     return out
 
 
@@ -256,7 +284,7 @@ def read(path, name, provided):
             provides.add(args[0] + "-key")
     lists = declared(text, top=False)
     provides.update(lists["provides"])
-    return targeted, provides, set(lists["requires"]), tree_paths(text, name, provided, options)
+    return targeted, provides, set(lists["requires"]), tree_paths(text, name, provided, options, tree_of(path, name))
 
 
 def listed(components, base_paths, names):
@@ -310,13 +338,18 @@ def split(components, provided, names):
 def option_dirs(components):
     """Return the directory part of every optioned component path."""
     out = set()
+
+    def walk(nodes):
+        for node in nodes:
+            name = node["name"]
+            if "{" in name:
+                prefix = name.split("{", 1)[0].rstrip(".").lstrip("/")
+                if prefix:
+                    out.add(prefix)
+            walk(node["children"])
+
     for _, _, text in manifests(components):
-        for node in kdl(text):
-            if node["name"] != "component" or not node["args"] or "{" not in node["args"][0]:
-                continue
-            prefix = node["args"][0].split("{", 1)[0].lstrip("/")
-            if prefix:
-                out.add(prefix)
+        walk(kdl(text))
     return out
 
 

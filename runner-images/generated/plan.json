@@ -114,7 +114,7 @@
               "gates": [],
               "provenance": {
                 "defined": null,
-                "content": "1b4b344683082f0a6302e7f4b56d0bab1307534e1be6a6af2071d09e06aaf7f8",
+                "content": "acae09d244c412c199b21e9ea906e3b6f7bd1256996da66b4ea45681ed59b764",
                 "resolved": null,
                 "repo": false,
                 "imported": null
@@ -357,7 +357,7 @@
             "base": "registry.fedoraproject.org/fedora:45",
             "args": [
               "TARGET=build-runner",
-              "COMPONENT_HASHES=base-image/fedora-container|1b4b344683082f0a6302e7f4b56d0bab1307534e1be6a6af2071d09e06aaf7f8 build-environment/dnf|6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522 os-release|403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d container-environment/runtime/podman|66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e container-environment/builder/buildah|2556e3906f323465112f96bb5d6292d307bc4e8087b85bf1402375a743c69d0f",
+              "COMPONENT_HASHES=base-image/fedora-container|acae09d244c412c199b21e9ea906e3b6f7bd1256996da66b4ea45681ed59b764 build-environment/dnf|6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522 os-release|403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d container-environment/runtime/podman|66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e container-environment/builder/buildah|2556e3906f323465112f96bb5d6292d307bc4e8087b85bf1402375a743c69d0f",
               "ASSET_RESOLUTIONS=",
               "BASE_DECLARED=registry.fedoraproject.org/fedora:45"
             ],

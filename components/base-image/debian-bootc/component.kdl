@@ -11,8 +11,8 @@ provides {
     "libostree" package="libostree-1-1" version="2026.6"
 }
 
-component "/build-environment/apt"
-component "/bootc-base/apt"
+build-environment.apt
+bootc-base.apt
 
 base "docker.io/library/debian:{version}" {
     filesystem "ext4"

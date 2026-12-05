@@ -19,7 +19,7 @@ provides {
     "package-manager/dnf4" witness="/usr/bin/dnf4"
 }
 
-component "/build-environment/dnf"
+build-environment.dnf
 
 base "registry.redhat.io/rhel10/rhel-bootc:{version}" {
     filesystem "xfs"
