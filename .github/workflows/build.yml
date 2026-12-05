@@ -461,7 +461,7 @@ jobs:
               # A component the base or `create image` already lists needs no second
               # reference. `add component` names that case.
               if ! said="$("$BUILDC_BIN" add component "$name" --library buildc \
-                --in "$image" --root "$ROOT" --no-tui 2>&1)"; then
+                --in "$image" --root "$ROOT" --no-tui --dependencies 2>&1)"; then
                 case "$said" in
                   *"already lists"*) ;;
                   *) printf '%s\n' "$said" >&2; exit 1 ;;
