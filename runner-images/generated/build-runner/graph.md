@@ -18,6 +18,7 @@ graph LR
     m0 -->|"build-environment"| m2
     base ==>|"imports"| m0
     m4 ==>|"lists"| m1
+    m4 ==>|"lists"| base
     m4 ==>|"lists"| m2
     m4 ==>|"lists"| m3
 ```
@@ -26,14 +27,21 @@ graph LR
 
 | Name | Kind | Provided by | Required by | After |
 |---|---|---|---|---|
+| `base-image` | capability | `base` |  |  |
 | `build-environment` | capability | `build-environment/dnf` | `container-environment/runtime/podman` |  |
+| `build-environment/dnf` | capability | `build-environment/dnf` |  |  |
+| `build-environment/enablerepo` | capability | `build-environment/dnf` |  |  |
+| `build-environment/package-groups` | capability | `build-environment/dnf` |  |  |
 | `buildah` | file | `container-environment/builder/buildah` |  |  |
 | `container-builder` | capability | `container-environment/builder/buildah` |  |  |
 | `container-runtime` | capability | `container-environment/runtime/podman` |  |  |
 | `crun` | file | `container-environment/runtime/podman` |  |  |
+| `distro/fedora` | capability | `base` |  |  |
+| `lineage/fedora` | capability | `base` |  |  |
 | `os-release` | capability | `os-release` |  |  |
 | `package-manager/dnf5` | capability | `base` |  |  |
 | `podman` | file | `container-environment/runtime/podman` |  |  |
+| `rpm` | capability | `base` |  |  |
 
 ## Imports
 
@@ -41,5 +49,6 @@ graph LR
 |---|---|---|
 | `build-environment/dnf` | `base-image/fedora-container` | imports |
 | `os-release` | `build-runner` | lists |
+| `base-image/fedora-container` | `build-runner` | lists |
 | `container-environment/runtime/podman` | `build-runner` | lists |
 | `container-environment/builder/buildah` | `build-runner` | lists |

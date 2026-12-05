@@ -2,7 +2,7 @@ schema-version 1
 
 description "Adds bootc to RHEL based images"
 
-targets "rhel"
+targets "distro/centos" "distro/rhel" "distro/almalinux" "distro/rocky"
 
 provides "bootc-base"
 

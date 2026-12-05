@@ -2,12 +2,12 @@ schema-version 1
 
 description "Podman container runtime"
 
-targets "fedora" "debian" "ubuntu"
+targets "distro/fedora" "lineage/debian"
 
 provides "container-runtime"
 
 provides {
-    "podman" witness="/usr/bin/podman" package="podman"
+    "podman" witness="/usr/bin/podman" package="podman" replace=#false
     "crun" witness="/usr/bin/crun"
 }
 
@@ -15,4 +15,4 @@ requires "build-environment"
 
 packages "podman"
 
-on "debian" "ubuntu" { packages "crun" }
+on "lineage/debian" { packages "crun" }

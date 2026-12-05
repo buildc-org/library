@@ -5,10 +5,9 @@ set -euxo pipefail
 COMPONENT_DIR=/ctx/components/container-environment/runtime/podman
 export COMPONENT_DIR
 
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
-dnf install -y 'podman'
-stash_systemctl
+install_packages 'podman'
 
 # ---- witness for podman ----
 if [ ! -e '/usr/bin/podman' ]; then

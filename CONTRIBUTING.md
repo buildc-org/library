@@ -15,7 +15,7 @@ on every path.
    carries a `sha256`, or a `version` that is a full git commit. A script
    fetches only what an `asset` declares, reads it from the `ASSET_*`
    variables, and never pipes a download into a shell. `fetch_verified` and
-   `fetch_extract`, which `buildc` provides in `/ctx/lib/fetch-helpers.sh`,
+   `fetch_extract`, which `buildc` provides in `/ctx/lib/fetch.helper.sh`,
    check the hash and fail the layer on a mismatch. CI fails a pin that carries neither a `sha256` nor a
    commit.
 2. **The licence of every file is known.** The collection is Apache-2.0, and
@@ -26,9 +26,12 @@ on every path.
 3. **Its scripts pass the collection's lint and follow the shell rules
    below.** CI runs `shellcheck -s bash` and `shfmt -i 4 -ci -bn -sr` on every
    script and `ruff check` on every Python file.
-4. **It declares its families and capabilities, and its tests pass.**
-   `targets` names the base families the component builds on, and `provides`
-   and `requires` name the capabilities it offers and needs. On a pull
+4. **It declares its targets and capabilities, and its tests pass.**
+   A base provides `distro/<name>` for its package archive,
+   `lineage/<name>` for the root of its os-release `ID_LIKE` chain and
+   `package-manager/<tool>`. `targets` and an `on` gate name these.
+   `provides` and `requires` name the capabilities the component offers and
+   needs. On a pull
    request, CI lists every changed component, with what it requires, on
    Fedora, Debian and Ubuntu. The few components that the `SKIP` list in
    `build.yml` names cannot build in isolation, so a maintainer checks them
@@ -36,14 +39,14 @@ on every path.
    Debian and Ubuntu, and it runs the `test_*.py` beside each component it
    lists with `python3 -m unittest discover -s <component directory>`.
 5. **A SCAP claim carries its evidence.** A component that declares `satisfies`
-   sits under `compliance/` and targets `rhel`. On a pull request, CI refuses
+   sits under `compliance/` and targets `lineage/fedora`. On a pull request, CI refuses
    a claim in a component the hardening leg does not list. On every push to
    `main` and on the weekly build, the hardening leg builds that set on
    CentOS Stream 10, scans the booted image, and fails when a claimed rule
    does not pass.
 6. **It reaches the network only where it declares it.** The collection
    builds under `security-policy { network "strict" }`. A package step,
-   which installs what `packages`, `package-groups`, `copr` and a `repo.sh`
+   which installs what `packages`, `package-groups` and a `repo.sh`
    declare, keeps the network. A component whose `component.sh` or `finalize.sh` fetches an asset or
    installs through a package manager declares
    `permissions { scripts { network #true } }`. A
@@ -75,8 +78,8 @@ The lint cannot check these, so the review does.
 - A tool is detected with `command -v`.
 - An error goes to stderr, names the path, command or value the user must
   act on, and exits non-zero.
-- A helper that `buildc` provides under `/ctx/lib/`, or one in the family's
-  `build-environment/lib/`, comes before a new one.
+- A helper that `buildc` provides under `/ctx/lib/`, or one in the build
+  environment's `lib/`, comes before a new one.
 
 ## Pull requests from forks
 

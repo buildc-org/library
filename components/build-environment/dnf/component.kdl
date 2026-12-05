@@ -2,8 +2,7 @@ schema-version 1
 
 description "Shared dnf build helpers"
 
-// RHEL uses the same dnf family helper so one build environment serves both targets.
-targets "fedora" "rhel"
+targets "lineage/fedora"
 
 permissions {
     scripts {
@@ -12,5 +11,6 @@ permissions {
 }
 
 provides "build-environment" exclusive=#true
+provides "build-environment/dnf" "build-environment/package-groups" "build-environment/enablerepo"
 
-helpers "lib/family.sh"
+helpers "lib/packages.helper.sh"

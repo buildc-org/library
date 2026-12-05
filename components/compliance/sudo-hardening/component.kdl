@@ -2,7 +2,7 @@ schema-version 1
 
 description "Sudo logging and timeout policy"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
 mode "/etc/sudoers.d/99-hardening" "0440"
 

@@ -200,9 +200,9 @@ jobs:
           BASE: ${{ matrix.base }}
         run: |
           set -euo pipefail
-          python3 .github/packages.py "$FAMILY" > lists.txt
-          python3 .github/packages.py "$FAMILY" --repos > repos.sh
-          python3 .github/packages.py "$FAMILY" --helpers > helpers.txt
+          python3 .github/packages.py "$BASE" > lists.txt
+          python3 .github/packages.py "$BASE" --repos > repos.sh
+          python3 .github/packages.py "$BASE" --helpers > helpers.txt
           echo "::notice::$(wc -l < lists.txt) components declare packages for ${FAMILY}, $(grep -c 'source ' repos.sh || true) of them out of an archive of their own"
           sudo podman run --rm -i -v "${PWD}:/src:ro" "$BASE" \
             bash -euc '
@@ -306,7 +306,7 @@ jobs:
           case "$IMAGE" in
             collection)
               mapfile -t all < <(python3 .github/closure.py --features)
-              python3 .github/closure.py --split "$FAMILY" "$BASE" "${all[@]}" \
+              python3 .github/closure.py --split "$BASE" "${all[@]}" \
                 | awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }'
               for alt in "${NAMES}".[0-9]*; do
                 [ -e "$alt" ] || continue
@@ -319,7 +319,7 @@ jobs:
               [ "$FAMILY" = rhel ] && dir=rhel
               find "components/bootc-base/$dir" -mindepth 1 -maxdepth 1 -name component.kdl -printf '%h\n' \
                 | sed 's|^components/||' | sort -u \
-                | xargs -r python3 .github/closure.py "$FAMILY" "$BASE" > "$NAMES"
+                | xargs -r python3 .github/closure.py "$BASE" > "$NAMES"
               ;;
             hardening-ci)
               {
@@ -327,10 +327,9 @@ jobs:
                 find components/compliance -mindepth 2 -name component.kdl -printf '%h\n' \
                   | sed 's|^components/||'
               } | sort -u \
-                | xargs -r python3 .github/closure.py "$FAMILY" "$BASE" > "$NAMES"
+                | xargs -r python3 .github/closure.py "$BASE" > "$NAMES"
               ;;
             changed)
-              # A run that is not a pull request has no base.
               # A repository with no previous commit selects no component.
               from="${FROM:-$(git rev-parse -q --verify HEAD^ || true)}"
               : > "$NAMES"
@@ -345,8 +344,8 @@ jobs:
                     dir="$(dirname "$dir")"
                   done
                 done | sort -u \
-                  | xargs python3 .github/closure.py "$FAMILY" "$BASE" \
-                  | xargs python3 .github/closure.py --split "$FAMILY" "$BASE" \
+                  | xargs python3 .github/closure.py "$BASE" \
+                  | xargs python3 .github/closure.py --split "$BASE" \
                   | awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }'
               fi
               ;;
@@ -363,7 +362,8 @@ jobs:
           stray="$(comm -23 <(printf '%s\n' "$claiming") <(sort "$NAMES") || true)"
           for name in $claiming; do
             manifest="components/${name}/component.kdl"
-            if grep -q '^targets ' "$manifest" && ! grep -qE '^targets .*"rhel"' "$manifest"; then
+            # The hardening leg builds on CentOS Stream. That base provides `lineage/fedora` and `distro/centos`.
+            if grep -q '^targets ' "$manifest" && ! grep -qE '^targets .*"(lineage/fedora|distro/centos)"' "$manifest"; then
               stray="${stray:+${stray}$'\n'}${name}"
             fi
           done
@@ -383,7 +383,7 @@ jobs:
             --owner buildc-org --host github.com --base "$BASE"
           # The scaffold names the base component from the image reference alone.
           # This leg reads the library's base component instead.
-          # That component carries the family and the components the base composes.
+          # That component carries the names that the base provides and the components that the base composes.
           generated="${BASE##*/}"
           generated="${generated%%:*}"
           case "$BASE" in

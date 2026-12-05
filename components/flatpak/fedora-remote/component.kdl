@@ -2,7 +2,7 @@ schema-version 1
 
 description "Installs the listed Flatpak apps from Fedora's own Flatpak remote on first boot"
 
-targets "fedora"
+targets "distro/fedora"
 
 requires "flatpak"
 

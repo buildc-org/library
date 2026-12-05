@@ -52,7 +52,7 @@ jobs:
           tar -xzf "$dir"/*.tar.gz -C "$dir"
           mkdir -p "${RUNNER_TEMP}/ctx/lib"
           cp "$dir"/assets/lib/*.sh "${RUNNER_TEMP}/ctx/lib/"
-          cp components/build-environment/apt/lib/family.sh "${RUNNER_TEMP}/ctx/lib/"
+          cp components/build-environment/apt/lib/packages.helper.sh "${RUNNER_TEMP}/ctx/lib/"
 
       - name: Read the component's pins
         run: |
@@ -95,7 +95,7 @@ jobs:
             -e "TARBALL=${TARBALL}" \
             -e "COMPONENT=${COMPONENT}" \
             "$BASE" bash -euxo pipefail -c '
-              source /ctx/lib/family.sh
+              source /ctx/lib/packages.helper.sh
               bash /src/components/build-environment/apt/component.sh
               install_packages curl ca-certificates zstd
               DESTDIR=/stage bash "/src/${COMPONENT}/build-tools.sh"

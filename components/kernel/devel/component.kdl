@@ -2,7 +2,7 @@ schema-version 1
 
 description "Kernel headers for module builds"
 
-targets "fedora"
+targets "distro/fedora"
 
 requires "package-manager/dnf5"
 

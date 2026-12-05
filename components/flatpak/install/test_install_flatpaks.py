@@ -38,6 +38,7 @@ class FlatpakLists(unittest.TestCase):
         array = " ".join(f"'{flatpak_id}'" for flatpak_id in ids)
         ran = subprocess.run(
             ["bash", "-euo", "pipefail", "-c", f"OPT_FLATPAKS=({array})\n{rooted(LAYER, root)}"],
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
         )
@@ -49,8 +50,10 @@ class FlatpakLists(unittest.TestCase):
         (bin_dir / "flatpak").write_text(FAKE_FLATPAK)
         (bin_dir / "flatpak").chmod(0o755)
         log = root / "flatpak.log"
+        # bash reads the user's ~/.bashrc when its stdin is a socket. That file can put the host's flatpak ahead of the fake one.
         ran = subprocess.run(
             ["bash", "-c", rooted(INSTALL, root)],
+            stdin=subprocess.DEVNULL,
             env={"PATH": f"{bin_dir}:{os.environ['PATH']}", "FLATPAK_LOG": str(log)},
             capture_output=True,
             text=True,

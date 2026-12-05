@@ -2,13 +2,13 @@ schema-version 1
 
 description "Installs the image's listed Flatpak apps on first boot"
 
-targets "fedora" "rhel" "debian" "ubuntu"
+targets "lineage/fedora" "lineage/debian"
 
 requires "flatpak"
 
 collects "flatpaks.list" into="/usr/share/flatpak-defaults/apps.list" priority=500
 
-helpers "lib/write-list.sh"
+helpers "lib/flatpak.helper.sh"
 
 option "flatpaks" type="list" {
     description "Flatpak IDs that the first boot installs from Flathub"

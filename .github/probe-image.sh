@@ -8,16 +8,15 @@ for path in ${PATHS:-}; do
 done
 
 if [ -n "${PACKAGES:-}" ]; then
-    case "${FAMILY:?probe-image: FAMILY is unset}" in
-        debian | ubuntu) apt-get update -qq ;;
+    case "${FORMAT:?probe-image: FORMAT is unset}" in
+        deb) apt-get update -qq ;;
     esac
 fi
 
-# A base may claim a capability its package database carries and its image does not install yet.
 for package in ${PACKAGES:-}; do
     version=""
-    case "${FAMILY:?probe-image: FAMILY is unset}" in
-        fedora | rhel)
+    case "${FORMAT:?probe-image: FORMAT is unset}" in
+        rpm)
             version="$(rpm -q --qf '%{VERSION}' -- "$package" 2> /dev/null)" || version=""
             if [ -z "$version" ]; then
                 if command -v dnf5 > /dev/null; then
@@ -27,7 +26,7 @@ for package in ${PACKAGES:-}; do
                 fi
             fi
             ;;
-        debian | ubuntu)
+        deb)
             version="$(dpkg-query -W -f='${Version}' -- "$package" 2> /dev/null)" || version=""
             if [ -z "$version" ]; then
                 version="$(apt-cache policy -- "$package" 2> /dev/null \
@@ -41,7 +40,7 @@ for package in ${PACKAGES:-}; do
             version="${version%-*}"
             ;;
         *)
-            echo "probe-image: unknown family ${FAMILY}" >&2
+            echo "probe-image: unknown package format ${FORMAT}" >&2
             exit 1
             ;;
     esac

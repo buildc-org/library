@@ -5,10 +5,9 @@ set -euxo pipefail
 COMPONENT_DIR=/ctx/components/container-environment/builder/buildah
 export COMPONENT_DIR
 
-source /ctx/lib/family.sh
+source /ctx/lib/packages.helper.sh
 
-dnf install -y 'buildah'
-stash_systemctl
+install_packages 'buildah'
 
 # ---- witness for buildah ----
 if [ ! -e '/usr/bin/buildah' ]; then

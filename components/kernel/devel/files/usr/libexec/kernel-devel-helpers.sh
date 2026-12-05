@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source /ctx/lib/kernel-helpers.sh
+source /ctx/lib/kernel.helper.sh
 
 KERNEL_DEVEL_PKG=kernel-devel-matched
 KERNEL_DEVEL_REPO=()
