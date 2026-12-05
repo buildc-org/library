@@ -453,6 +453,11 @@ jobs:
               --base "base-image/${mapped}"
           done
           declare -A keyed=()
+          case "$FAMILY" in
+            fedora|rhel) deps=(--dependencies build-environment/dnf) ;;
+            debian|ubuntu) deps=(--dependencies build-environment/apt) ;;
+            *) deps=(--dependencies) ;;
+          esac
           add_into() {
             local image="$1" name
             while read -r name; do
@@ -461,7 +466,7 @@ jobs:
               # A component the base or `create image` already lists needs no second
               # reference. `add component` names that case.
               if ! said="$("$BUILDC_BIN" add component "$name" --library buildc \
-                --in "$image" --root "$ROOT" --no-tui --dependencies 2>&1)"; then
+                --in "$image" --root "$ROOT" --no-tui "${deps[@]}" 2>&1)"; then
                 case "$said" in
                   *"already lists"*) ;;
                   *) printf '%s\n' "$said" >&2; exit 1 ;;
