@@ -10,6 +10,7 @@
   "backend": "buildah",
   "manifest_label": false,
   "workflows": {},
+  "pipelines": {},
   "audit": {
     "enforce": false
   },
