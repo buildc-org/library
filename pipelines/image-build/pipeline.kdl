@@ -1,0 +1,35 @@
+schema-version 1
+description "Check, build, publish and promote each build"
+
+trigger {
+    push
+    pr
+    schedule frequency="daily" time="04:00"
+    manual
+}
+
+step "check" {
+    run "check"
+    provides "checked"
+}
+step "build" {
+    run "build" "{build}"
+    requires "checked"
+    provides "built"
+}
+step "push" when="publish" {
+    run "push" "{build}" "--stage"
+    requires "built"
+    provides "staged"
+    permissions {
+        registry-write
+    }
+}
+step "promote" when="publish" {
+    run "promote" "{build}"
+    requires "staged"
+    after "gate"
+    permissions {
+        registry-write
+    }
+}
