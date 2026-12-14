@@ -6,7 +6,7 @@ provides {
     "rpm"
     "distro/fedora"
     "lineage/fedora"
-    "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5"
+    "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5" version="5.4.9.0"
 }
 
 build-environment.dnf
