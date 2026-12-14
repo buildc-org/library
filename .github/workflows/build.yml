@@ -408,8 +408,8 @@ jobs:
           # The leg builds the tree under review and reads no remote.
           mkdir -p "$ROOT/library"
           cp -a "$GITHUB_WORKSPACE/components" "$ROOT/library/"
-          cp "$GITHUB_WORKSPACE/repo.kdl" "$ROOT/library/"
-          python3 - "$ROOT/repo.kdl" <<'PYTHON'
+          cp "$GITHUB_WORKSPACE/buildc.kdl" "$ROOT/library/"
+          python3 - "$ROOT/buildc.kdl" <<'PYTHON'
           import sys
           from pathlib import Path
           
@@ -438,7 +438,7 @@ jobs:
           path.write_text(text[:start] + block + text[end:])
           PYTHON
           # The generated repo uses a strict network policy so the build fails on an undeclared fetch.
-          printf 'security-policy {\n    network "strict"\n}\n' >> "${ROOT}/repo.kdl"
+          printf 'security-policy {\n    network "strict"\n}\n' >> "${ROOT}/buildc.kdl"
           if [ "$IMAGE" = hardening-ci ]; then
             printf '\nconforms "%s"\n' "${CONFORMS}" >> "$ROOT/${IMAGE}.kdl"
             if [ "$(grep -cx "conforms \"${CONFORMS}\"" "$ROOT/${IMAGE}.kdl" || true)" != 1 ]; then
