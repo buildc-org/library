@@ -2,7 +2,7 @@
 
 The library holds the core components for buildc. A component's path is its
 name: the first segment is the role and the second is the implementation. The
-tree in `repo.kdl` reads as the path, so
+tree in `buildc.kdl` reads as the path, so
 `container-environment { runtime { podman } }` is
 `container-environment/runtime/podman`.
 

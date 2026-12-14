@@ -1,4 +1,4 @@
 keys/private/
 out/
 .cache/
-repo.lock.kdl
+buildc.lock.kdl
