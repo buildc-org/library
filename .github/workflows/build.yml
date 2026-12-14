@@ -379,7 +379,13 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          "$BUILDC_BIN" create repo "$IMAGE" --root "$ROOT" --no-tui \
+          # The scaffold reads its default library from the buildc assets, which name the published library.
+          # These assets name the checkout, so the scaffold reads the library under review.
+          assets="${RUNNER_TEMP}/scaffold-assets"
+          cp -a "$BUILDC_ASSETS" "$assets"
+          printf 'buildc {\n    source "%s"\n    description "The library under review"\n}\n' \
+            "$GITHUB_WORKSPACE" >"$assets/libraries.kdl"
+          BUILDC_ASSETS="$assets" "$BUILDC_BIN" create repo "$IMAGE" --root "$ROOT" --no-tui \
             --owner buildc-org --host github.com --base "$BASE"
           # The scaffold names the base component from the image reference alone.
           # This leg reads the library's base component instead.
