@@ -1,0 +1,19 @@
+schema-version 1
+
+base-image {
+    fedora-container
+}
+
+qemu {
+    packages {
+        "edk2-ovmf"
+        "openssl"
+        "swtpm"
+        "qemu-device-display-virtio-vga"
+        "qemu-img"
+        "qemu-system-x86-core"
+        "qemu-ui-gtk"
+    }
+}
+
+entrypoint

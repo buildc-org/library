@@ -1,0 +1,4 @@
+build "vm-vmspawn" {
+    component "base-image/fedora-container" library="library" source="https://github.com/buildc-org/library" commit="743553564c01868ba58910507c179f5d5bc7ab9f" content="sha256:acae09d244c412c199b21e9ea906e3b6f7bd1256996da66b4ea45681ed59b764"
+    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="743553564c01868ba58910507c179f5d5bc7ab9f" content="sha256:6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522"
+}

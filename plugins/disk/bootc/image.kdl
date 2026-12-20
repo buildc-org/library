@@ -1,0 +1,17 @@
+schema-version 1
+
+base-image {
+    fedora-container
+}
+
+container-environment {
+    runtime {
+        podman
+    }
+}
+
+tools {
+    packages "qemu-img" "skopeo"
+}
+
+entrypoint

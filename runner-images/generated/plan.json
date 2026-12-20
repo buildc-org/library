@@ -27,7 +27,7 @@
       "fields": [],
       "uki": false,
       "allows": [],
-      "layout": null,
+      "install": null,
       "base": {
         "path": "base-image/fedora-container",
         "defined": null,
@@ -338,6 +338,11 @@
           ],
           "skipped": [],
           "secrets": [],
+          "login": {
+            "ssh_keys": [],
+            "ssh_private": [],
+            "password": false
+          },
           "contract_files": [
             "/usr/bin/dnf5",
             "/usr/bin/podman",

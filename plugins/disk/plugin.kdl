@@ -1,0 +1,95 @@
+schema-version 1
+description "Builds a disk image of a build or an image reference"
+version "0.1.0"
+licence "Apache-2.0"
+provides "plugin:disk"
+
+option "qcow2" type="string" {
+    description "The backend that builds a qcow2 image"
+    default "bootc"
+}
+option "raw" type="string" {
+    description "The backend that builds a raw image"
+    default "bootc"
+}
+option "iso" type="string" {
+    description "The backend that builds an installer ISO"
+    default "image-builder"
+}
+
+commands {
+    command "disk" {
+        description "build disk images of a build or an image reference"
+        command "build" {
+            description "write the disk image for the target under out/"
+            option "builder" type="string" optional=#true {
+                description "The backend for this disk image in place of the backend that the type's option names"
+            }
+            option "size" type="string" optional=#true {
+                description "The size of a qcow2 or raw disk from the bootc backend in whole gigabytes, such as 40G. Without it, the disk is twice the size of the unpacked image and at least 20G. image-builder ignores it and sizes its own disk"
+            }
+            group "Install" {
+                option "filesystem" type="string" from="install" {
+                    description "The root filesystem when the target image records none"
+                }
+                option "bootloader" type="string" from="install" {
+                    description "The bootloader when the target image records none"
+                }
+                option "composefs" type="string" from="install" {
+                    description "Whether the root is a composefs root when the target image records none"
+                    choices "true" "false"
+                }
+            }
+            args {
+                type {
+                    description "The disk image to build"
+                    choices "qcow2" "raw" "iso"
+                    default "qcow2"
+                }
+                target from="builds" reference=#true {
+                    description "The build, or an image reference that names its registry, such as quay.io/fedora/fedora-bootc:44"
+                }
+            }
+            "{builder}" {
+                type "{type}"
+                target "{target}"
+                target-image "{target-image}"
+                filesystem "{filesystem}"
+                bootloader "{bootloader}"
+                composefs "{composefs}"
+                published-image "{published-image}"
+                size "{size}"
+            }
+            "{qcow2}" type="qcow2" {
+                type "{type}"
+                target "{target}"
+                target-image "{target-image}"
+                filesystem "{filesystem}"
+                bootloader "{bootloader}"
+                composefs "{composefs}"
+                published-image "{published-image}"
+                size "{size}"
+            }
+            "{raw}" type="raw" {
+                type "{type}"
+                target "{target}"
+                target-image "{target-image}"
+                filesystem "{filesystem}"
+                bootloader "{bootloader}"
+                composefs "{composefs}"
+                published-image "{published-image}"
+                size "{size}"
+            }
+            "{iso}" type="iso" {
+                type "{type}"
+                target "{target}"
+                target-image "{target-image}"
+                filesystem "{filesystem}"
+                bootloader "{bootloader}"
+                composefs "{composefs}"
+                published-image "{published-image}"
+                size "{size}"
+            }
+        }
+    }
+}

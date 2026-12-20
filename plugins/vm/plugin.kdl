@@ -1,0 +1,61 @@
+schema-version 1
+description "Boots a disk image in a virtual machine"
+version "0.1.0"
+licence "Apache-2.0"
+provides "plugin:vm"
+
+option "boot" type="string" {
+    description "The backend, qemu or vmspawn, that boots a disk image. vmspawn boots no installer ISO"
+    default "qemu"
+}
+option "dir" type="string" {
+    description "The folder that holds the disk images"
+    default "out/"
+}
+group "Virtual machine" {
+    option "ram" type="string" {
+        description "Memory allocated to the VM"
+        default "8G"
+    }
+    option "secureboot" type="string" {
+        description "The Secure Boot firmware of the VM. \"off\" boots without Secure Boot. \"microsoft\" enrols Microsoft's keys for a stock image or an image that boots through shim. \"setup\" leaves the keys empty so that the image enrols its own"
+        choices "off" "microsoft" "setup"
+        default "off"
+    }
+    option "tpm" type="bool" {
+        description "Give the VM a software TPM whose state lasts only for the run"
+        default #false
+    }
+}
+group "Temporary user" {
+    option "temp-user" type="string" optional=#true {
+        description "A temporary account that the VM creates at boot. It is needed when the image has no user account of its own"
+    }
+    option "temp-pass" type="string" optional=#true {
+        description "The temporary account's password, or its crypt hash. A value that starts with $<method>$, such as $6$ or $y$, is a crypt hash. Without this option, vm run asks for the password twice on the terminal"
+        needs "temp-user"
+    }
+}
+
+commands {
+    command "vm" {
+        description "boot disk images"
+        command "run" {
+            description "boot a disk image in a virtual machine"
+            args {
+                image from="files" in="{dir}" {
+                    match "*.qcow2" "*.raw" "*.iso"
+                    description "The disk image file, or the build whose disk image boots"
+                }
+            }
+            "{boot}" {
+                image "{image}"
+                ram "{ram}"
+                secureboot "{secureboot}"
+                tpm "{tpm}"
+                temp-user "{temp-user}"
+                temp-pass "{temp-pass}"
+            }
+        }
+    }
+}

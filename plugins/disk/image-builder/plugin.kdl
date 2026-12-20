@@ -1,0 +1,30 @@
+schema-version 1
+description "Builds a disk image or an Anaconda installer ISO of a Fedora or RHEL family image with bootc-image-builder"
+
+private
+
+option "type" type="string" {
+    choices "qcow2" "raw" "iso"
+}
+option "target" type="string"
+option "target-image" type="string"
+option "filesystem" type="string"
+option "bootloader" type="string"
+option "composefs" type="string"
+option "published-image" type="string"
+option "size" type="string"
+
+run {
+    image "quay.io/centos-bootc/bootc-image-builder@sha256:a829b782ecee4764edcac472d5672a76f20002143618fcfbd17dc1cc7319e642"
+    args "build" "--type" "{type}" "--rootfs" "{filesystem}" "--output" "/repo/out/{target}" "{target-image}"
+}
+
+access {
+    root
+    privileged
+    image-store
+    writes "out/"
+    // bootc-image-builder downloads the distribution's packages to build the Anaconda ISO.
+    // A qcow2 or raw build uses no network.
+    network
+}

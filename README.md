@@ -26,4 +26,14 @@ The groups are:
   security, access and audit components.
 - `storage/`, `observability/` — known gaps.
 
+The plugins are:
+
+- `disk/` — builds a qcow2, a raw disk image or an Anaconda installer ISO of
+  a build. Its backends are `bootc` and `image-builder`.
+- `vm/` — boots a disk image in a virtual machine. Its backends are `qemu`
+  and `vmspawn`.
+
+A backend that runs its own image builds it from the `buildc.kdl` and
+`image.kdl` in its folder. `.github/workflows/plugins.yml` publishes the image.
+
 `CONTRIBUTING.md` holds the acceptance criteria.

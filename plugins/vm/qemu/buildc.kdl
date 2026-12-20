@@ -1,0 +1,23 @@
+schema-version 1
+name "vm-qemu"
+base-url "https://github.com/buildc-org/library"
+registry "ghcr.io/buildc-org/library/plugins"
+
+libraries {
+    local {
+        local-library {
+            source "."
+        }
+    }
+    remote {
+        library {
+            // A relative path to the library breaks once a user copies this folder into another repository.
+            // The plugin image build therefore reads the library by URL.
+            source "https://github.com/buildc-org/library"
+        }
+    }
+}
+
+builds {
+    vm-qemu "./image"
+}
