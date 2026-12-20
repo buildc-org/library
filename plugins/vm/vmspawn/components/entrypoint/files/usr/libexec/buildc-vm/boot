@@ -1,0 +1,95 @@
+#!/bin/bash
+set -euo pipefail
+
+image="$VM_IMAGE"
+ram="$VM_RAM"
+secureboot="${VM_SECUREBOOT:-off}"
+tpm="$VM_TPM"
+user="${VM_TEMP_USER:-}"
+credentials="$(mktemp -d)"
+
+die() {
+    echo "vm: $*" >&2
+    exit 1
+}
+
+# systemd-vmspawn reads each credential from a file because process arguments are visible to every local user.
+credential() {
+    local file
+    file="$(mktemp -p "$credentials")"
+    printf '%s' "$2" > "$file"
+    args+=("--load-credential=$1:${file}")
+}
+
+password_hash() {
+    local password repeated
+    if [[ "${VM_TEMP_PASS:-}" =~ ^\$[0-9a-z]+\$ ]]; then
+        printf '%s' "$VM_TEMP_PASS"
+        return
+    fi
+    if [ -n "${VM_TEMP_PASS:-}" ]; then
+        printf '%s\n' "$VM_TEMP_PASS" | openssl passwd -6 -stdin
+        return
+    fi
+    if [ ! -t 0 ]; then
+        die "set --temp-pass because no terminal can ask for the password of ${user}"
+    fi
+    read -rsp "vm: password for ${user}: " password
+    echo >&2
+    read -rsp "vm: password again: " repeated
+    echo >&2
+    if [ -z "$password" ] || [ "$password" != "$repeated" ]; then
+        die "the passwords are empty or do not match"
+    fi
+    printf '%s\n' "$password" | openssl passwd -6 -stdin
+}
+
+umask 077
+# The guest takes the user's own SSH key from VM_SSH_KEY in place of a key that vmspawn creates.
+args=(
+    --register=no --vsock=no --pass-ssh-key=no
+    --ephemeral --console=gui --cpus=4 --ram="$ram"
+    --machine=buildc-vm
+)
+
+case "$secureboot" in
+    off) args+=(--secure-boot=no) ;;
+    microsoft) args+=(--firmware=/usr/share/qemu/firmware/31-edk2-ovmf-2m-raw-x64-sb-enrolled.json) ;;
+    setup) args+=(--firmware=/usr/share/qemu/firmware/41-edk2-ovmf-2m-raw-x64-sb.json) ;;
+    *) die "--secureboot takes off, microsoft or setup" ;;
+esac
+if [ "$tpm" = 1 ]; then
+    args+=(--tpm=yes --tpm-state=off)
+else
+    args+=(--tpm=no)
+fi
+
+case "$image" in
+    *.qcow2) args+=(--image-format=qcow2) ;;
+    *.raw) args+=(--image-format=raw) ;;
+    *.iso) die "the vmspawn backend boots no installer ISO. Pass --boot=qemu" ;;
+    *) die "${image} is no .qcow2 or .raw file" ;;
+esac
+
+if [ -n "$user" ]; then
+    if ! [[ "$user" =~ ^[a-z_][a-z0-9_-]{0,30}$ ]]; then
+        die "--temp-user ${user} is no Linux account name. A Linux account name starts with a lower-case letter or _ and holds at most 31 lower-case letters, digits, _ or -"
+    fi
+    credential sysusers.extra "u ${user} - \"VM user\" /var/home/${user} /bin/bash"
+    # systemd-sysusers creates no home directory.
+    # The tmpfiles.extra credential creates the home directory at boot.
+    credential tmpfiles.extra "d /var/home/${user} 0700 ${user} ${user} -"
+    hash="$(password_hash)"
+    credential "passwd.hashed-password.${user}" "$hash"
+fi
+if [ -n "${VM_SSH_KEY:-}" ]; then
+    credential ssh.authorized_keys.root "$VM_SSH_KEY"
+    # PORT_2222 holds the host port that the plugin runtime publishes for container port 2222.
+    echo "vm: ssh -p ${PORT_2222} root@localhost" >&2
+fi
+
+# systemd-vmspawn has no port forward of its own.
+# Its extra qemu arguments add user networking that forwards the SSH port.
+export SYSTEMD_VMSPAWN_QEMU_EXTRA="-nic user,model=virtio-net-pci,hostfwd=tcp::2222-:22"
+
+systemd-vmspawn "${args[@]}" -i "$image"

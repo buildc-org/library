@@ -1,0 +1,22 @@
+schema-version 1
+
+base-image {
+    fedora-container
+}
+
+vmspawn {
+    packages {
+        "edk2-ovmf"
+        "openssl"
+        "swtpm"
+        // The --tpm option of systemd-vmspawn runs swtpm_setup from this package to create the TPM state.
+        "swtpm-tools"
+        "qemu-device-display-virtio-vga"
+        "qemu-img"
+        "qemu-system-x86-core"
+        "qemu-ui-gtk"
+        "systemd-container"
+    }
+}
+
+entrypoint

@@ -1,0 +1,25 @@
+schema-version 1
+description "Boots a disk image under qemu in a viewer window"
+
+private
+
+option "image" type="string" env="VM_IMAGE"
+option "ram" type="string" env="VM_RAM"
+option "secureboot" type="string" env="VM_SECUREBOOT" {
+    choices "off" "microsoft" "setup"
+}
+option "tpm" type="bool" env="VM_TPM"
+option "temp-user" type="string" env="VM_TEMP_USER"
+option "temp-pass" type="string" env="VM_TEMP_PASS"
+
+run {
+    image "ghcr.io/buildc-org/library/plugins/vm-qemu:2"
+    args "/usr/libexec/buildc-vm/boot"
+}
+
+access {
+    kvm
+    display
+    port "2222"
+    secret "VM_SSH_KEY" optional=#true
+}
