@@ -2,6 +2,7 @@ schema-version 1
 description "Builds a disk image or an Anaconda installer ISO of a Fedora or RHEL family image with bootc-image-builder"
 
 private
+targets "lineage/fedora"
 
 option "type" type="string" {
     choices "qcow2" "raw" "iso"
