@@ -17,8 +17,8 @@ packages "tar" "gzip"
 asset "plugin-disk-bootc" {
     pin {
         renovate datasource="github-releases" depName="buildc-org/plugin-disk-bootc"
-        version "0.1.0"
+        version "0.1.1"
         url "https://github.com/buildc-org/plugin-disk-bootc/releases/download/v{version}/plugin-disk-bootc-v{version}-x86_64-linux-musl.tar.gz"
-        sha256 "508af316aaa1f4146c1fa66d18a4a69ab277a4b90ac3d6e5277c5041c4b72043" from="sidecar"
+        sha256 "9df97dd405c1ccef67a5efa6b7583027d4db5e226867e7f08a5bd930acb52ba3" from="sidecar"
     }
 }

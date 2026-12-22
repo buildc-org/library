@@ -31,9 +31,11 @@ commands {
             group "Install" {
                 option "filesystem" type="string" from="install" {
                     description "The root filesystem when the target image records none"
+                    choices "xfs" "ext4" "btrfs"
                 }
                 option "bootloader" type="string" from="install" {
                     description "The bootloader when the target image records none"
+                    choices "grub2" "systemd"
                 }
                 option "composefs" type="string" from="install" {
                     description "Whether the root is a composefs root when the target image records none"

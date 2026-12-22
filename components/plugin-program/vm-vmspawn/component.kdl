@@ -17,8 +17,8 @@ packages "tar" "gzip"
 asset "plugin-vm-vmspawn" {
     pin {
         renovate datasource="github-releases" depName="buildc-org/plugin-vm-vmspawn"
-        version "0.1.0"
+        version "0.1.1"
         url "https://github.com/buildc-org/plugin-vm-vmspawn/releases/download/v{version}/plugin-vm-vmspawn-v{version}-x86_64-linux-musl.tar.gz"
-        sha256 "c22d28323cd2311344413d201c952a4953ac37720b8296af372fa4f804aaed51" from="sidecar"
+        sha256 "42a15edefc0d8bed08592f3c0b47308164bf6c7af97e33294b1558d8989f281d" from="sidecar"
     }
 }
