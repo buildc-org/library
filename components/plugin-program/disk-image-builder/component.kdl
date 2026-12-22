@@ -1,0 +1,24 @@
+schema-version 1
+
+description "The program of the image-builder backend of buildc's disk plugin"
+
+permissions {
+    scripts {
+        network #true
+    }
+}
+
+provides {
+    "plugin-disk-image-builder" witness="/usr/bin/plugin-disk-image-builder"
+}
+
+packages "tar" "gzip"
+
+asset "plugin-disk-image-builder" {
+    pin {
+        renovate datasource="github-releases" depName="buildc-org/plugin-disk-image-builder"
+        version "0.1.0"
+        url "https://github.com/buildc-org/plugin-disk-image-builder/releases/download/v{version}/plugin-disk-image-builder-v{version}-x86_64-linux-musl.tar.gz"
+        sha256 "64ee0249701ed833e095c889477e46dc1600ff01383b342c78ebdc1824adf05a" from="sidecar"
+    }
+}

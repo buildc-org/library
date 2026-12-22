@@ -11,12 +11,12 @@ option "target-image" type="string"
 option "filesystem" type="string"
 option "bootloader" type="string"
 option "composefs" type="string"
-option "published-image" type="string"
-option "size" type="string" env="DISK_SIZE"
+option "published-image" type="string" optional=#true
+option "size" type="string" optional=#true
 
 run {
-    image "ghcr.io/buildc-org/library/plugins/disk-bootc:2"
-    args "/usr/libexec/buildc-disk/install" "{type}" "{target}" "{target-image}" "{filesystem}" "{bootloader}" "{composefs}" "{published-image}"
+    image "ghcr.io/buildc-org/library/plugins/disk-bootc:3"
+    exec "/usr/bin/plugin-disk-bootc"
 }
 
 access {

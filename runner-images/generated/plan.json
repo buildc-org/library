@@ -131,7 +131,10 @@
               "variant": null,
               "variant-default": false,
               "description": "Shared dnf build helpers",
-              "options": {},
+              "options": {
+                "OPT_DOCS": "1",
+                "OPT_WEAK_DEPS": "1"
+              },
               "provides": [
                 "build-environment",
                 "build-environment/dnf",
@@ -149,8 +152,8 @@
               "gates": [],
               "provenance": {
                 "defined": null,
-                "content": "6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522",
-                "resolved": "c593b75b01d012fac89bcbd3cfb0e28ebfdf096cf66152e22299b1f79a1c5985",
+                "content": "ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98",
+                "resolved": "e5a8e9fddba3dc99a222000fb62e762f12c522cdb428df8de829d580edd66d96",
                 "repo": false,
                 "imported": null
               },
@@ -363,7 +366,7 @@
             "base": "registry.fedoraproject.org/fedora:45",
             "args": [
               "TARGET=build-runner",
-              "COMPONENT_HASHES=base-image/fedora-container|acae09d244c412c199b21e9ea906e3b6f7bd1256996da66b4ea45681ed59b764 build-environment/dnf|6c39abe5cb62abfa43f371fdece4270228b5a9214a71b6690475fa360fa16522 os-release|403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d container-environment/runtime/podman|66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e container-environment/builder/buildah|2556e3906f323465112f96bb5d6292d307bc4e8087b85bf1402375a743c69d0f",
+              "COMPONENT_HASHES=base-image/fedora-container|acae09d244c412c199b21e9ea906e3b6f7bd1256996da66b4ea45681ed59b764 build-environment/dnf|ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98 os-release|403ac41630cb472355076fcee0609fe95d1adb089739c98b9eb0c48cef9de63d container-environment/runtime/podman|66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e container-environment/builder/buildah|2556e3906f323465112f96bb5d6292d307bc4e8087b85bf1402375a743c69d0f",
               "ASSET_RESOLUTIONS=",
               "BASE_DECLARED=registry.fedoraproject.org/fedora:45"
             ],
