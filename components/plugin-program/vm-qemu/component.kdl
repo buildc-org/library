@@ -1,0 +1,24 @@
+schema-version 1
+
+description "The program of the qemu backend of buildc's vm plugin"
+
+permissions {
+    scripts {
+        network #true
+    }
+}
+
+provides {
+    "plugin-vm-qemu" witness="/usr/bin/plugin-vm-qemu"
+}
+
+packages "tar" "gzip"
+
+asset "plugin-vm-qemu" {
+    pin {
+        renovate datasource="github-releases" depName="buildc-org/plugin-vm-qemu"
+        version "0.1.0"
+        url "https://github.com/buildc-org/plugin-vm-qemu/releases/download/v{version}/plugin-vm-qemu-v{version}-x86_64-linux-musl.tar.gz"
+        sha256 "d5c959dde02f1e47e798668a5384205a052cb39db57ffc87ba93aa72d14f87ea" from="sidecar"
+    }
+}

@@ -14,3 +14,13 @@ provides "build-environment" exclusive=#true
 provides "build-environment/dnf" "build-environment/package-groups" "build-environment/enablerepo"
 
 helpers "lib/packages.helper.sh"
+
+option "docs" type="bool" {
+    description "Install the documentation that a container base leaves out"
+    default #true
+}
+
+option "weak-deps" type="bool" {
+    description "Off sets install_weak_deps=False for every later dnf run in the image. On leaves the setting of the container base"
+    default #true
+}

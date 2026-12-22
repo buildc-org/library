@@ -1,0 +1,21 @@
+schema-version 1
+
+description "Fedora minimal container base without documentation or recommended packages"
+
+provides {
+    "rpm"
+    "distro/fedora"
+    "lineage/fedora"
+    "package-manager/dnf5" witness="/usr/bin/dnf5" package="dnf5"
+}
+
+build-environment.dnf {
+    docs #false
+    weak-deps #false
+}
+
+base "registry.fedoraproject.org/fedora-minimal:{version}"
+
+option "version" type="string" {
+    default "45"
+}

@@ -3,18 +3,18 @@ description "Boots a disk image under qemu in a viewer window"
 
 private
 
-option "image" type="string" env="VM_IMAGE"
-option "ram" type="string" env="VM_RAM"
-option "secureboot" type="string" env="VM_SECUREBOOT" {
+option "image" type="string"
+option "ram" type="string"
+option "secureboot" type="string" {
     choices "off" "microsoft" "setup"
 }
-option "tpm" type="bool" env="VM_TPM"
-option "temp-user" type="string" env="VM_TEMP_USER"
-option "temp-pass" type="string" env="VM_TEMP_PASS"
+option "tpm" type="bool"
+option "temp-user" type="string" optional=#true
+option "temp-pass" type="string" optional=#true
 
 run {
-    image "ghcr.io/buildc-org/library/plugins/vm-qemu:2"
-    args "/usr/libexec/buildc-vm/boot"
+    image "ghcr.io/buildc-org/library/plugins/vm-qemu:3"
+    exec "/usr/bin/plugin-vm-qemu"
 }
 
 access {

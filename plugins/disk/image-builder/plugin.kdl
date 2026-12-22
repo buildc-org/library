@@ -10,14 +10,14 @@ option "type" type="string" {
 option "target" type="string"
 option "target-image" type="string"
 option "filesystem" type="string"
-option "bootloader" type="string"
-option "composefs" type="string"
-option "published-image" type="string"
-option "size" type="string"
+option "bootloader" type="string" optional=#true
+option "composefs" type="string" optional=#true
+option "published-image" type="string" optional=#true
+option "size" type="string" optional=#true
 
 run {
-    image "quay.io/centos-bootc/bootc-image-builder@sha256:a829b782ecee4764edcac472d5672a76f20002143618fcfbd17dc1cc7319e642"
-    args "build" "--type" "{type}" "--rootfs" "{filesystem}" "--output" "/repo/out/{target}" "{target-image}"
+    image "ghcr.io/buildc-org/library/plugins/disk-image-builder:1"
+    exec "/usr/bin/plugin-disk-image-builder"
 }
 
 access {

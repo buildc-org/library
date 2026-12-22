@@ -49,7 +49,7 @@ jobs:
               echo "::error file=${dir}/plugin.kdl::run image ${ref} is not ${REGISTRY}/<name>:<tag>"
               exit 1
             fi
-            entry="$(run_field args)"
+            entry="$(run_field exec)"
             images="$(jq -c --arg dir "$dir" --arg name "$name" --arg tag "$tag" --arg entry "$entry" \
               '. + [{dir: $dir, name: $name, tag: $tag, entry: $entry}]' <<< "$images")"
           done < <(find plugins -name image.kdl -printf '%h\n' | sort)
