@@ -1,20 +1,26 @@
 name: Install the released tool
-description: Install the latest buildc release and set BUILDC_BIN and BUILDC_ASSETS
+description: Install the pinned buildc release that buildc's release workflow attested. Set BUILDC_BIN and BUILDC_ASSETS
 runs:
   using: composite
   steps:
     - shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        # renovate: datasource=github-releases depName=buildc-org/buildc
+        VERSION: v0.2.11
       run: |
         set -euo pipefail
         dir="${RUNNER_TEMP}/buildc"
+        tarball="${dir}/buildc-${VERSION}-x86_64-linux-musl.tar.gz"
         mkdir -p "$dir"
-        gh release download --repo buildc-org/buildc --dir "$dir" \
-          --pattern 'buildc-v*-x86_64-linux-musl.tar.gz*'
-        (cd "$dir" && printf '%s  %s\n' "$(cat ./*.sha256)" ./*.tar.gz \
-          | sha256sum --check --status)
-        tar -xzf "$dir"/*.tar.gz -C "$dir"
+        gh release download "$VERSION" --repo buildc-org/buildc --dir "$dir" \
+          --pattern "${tarball##*/}" --pattern "buildc-${VERSION}.sigstore.json"
+        # The check needs no `attestations` permission on the job token because the attestation comes from the release asset through `--bundle`.
+        gh attestation verify "$tarball" --bundle "${dir}/buildc-${VERSION}.sigstore.json" \
+          --repo buildc-org/buildc \
+          --signer-workflow buildc-org/buildc/.github/workflows/release.yml \
+          --source-ref "refs/tags/${VERSION}"
+        tar -xzf "$tarball" -C "$dir"
         {
           echo "BUILDC_BIN=${dir}/buildc"
           echo "BUILDC_ASSETS=${dir}/assets"
