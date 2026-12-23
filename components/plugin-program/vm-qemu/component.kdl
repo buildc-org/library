@@ -17,8 +17,8 @@ packages "tar" "gzip"
 asset "plugin-vm-qemu" {
     pin {
         renovate datasource="github-releases" depName="buildc-org/plugin-vm-qemu"
-        version "0.1.1"
+        version "0.1.2"
         url "https://github.com/buildc-org/plugin-vm-qemu/releases/download/v{version}/plugin-vm-qemu-v{version}-x86_64-linux-musl.tar.gz"
-        sha256 "67031bca409cac7d3335a2e1e7faa82cce9447ba67887a52eba726714419ce73" from="sidecar"
+        sha256 "0cd946bda0b843054fd0aa4ef173bcc843cdb026809d9eeef20e7412e6aa577c" from="sidecar"
     }
 }
