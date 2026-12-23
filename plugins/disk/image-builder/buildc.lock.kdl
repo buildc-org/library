@@ -1,4 +1,4 @@
 build "disk-image-builder" {
-    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="24d4d1badea298b29a4c2bcfc85f8cb28ae5dc19" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
-    component "plugin-program/disk-image-builder" library="library" source="https://github.com/buildc-org/library" commit="24d4d1badea298b29a4c2bcfc85f8cb28ae5dc19" content="sha256:305f815ae076ffcc813c0357500f197da4e63623d381b0fbfeb7502e24ddf327"
+    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
+    component "plugin-program/disk-image-builder" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:ea73e3e6b9f94ff45601b7854bb4d8d04bc39de5e02821d4bc03e351fdde586c"
 }
