@@ -43,13 +43,13 @@ commands {
                 }
             }
             args {
+                target from="builds" reference=#true {
+                    description "The build, or an image reference that names its registry, such as quay.io/fedora/fedora-bootc:44"
+                }
                 type {
                     description "The disk image to build"
                     choices "qcow2" "raw" "iso"
                     default "qcow2"
-                }
-                target from="builds" reference=#true {
-                    description "The build, or an image reference that names its registry, such as quay.io/fedora/fedora-bootc:44"
                 }
             }
             "{builder}" {
