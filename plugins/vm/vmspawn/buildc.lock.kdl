@@ -1,5 +1,5 @@
 build "vm-vmspawn" {
-    component "base-image/fedora-minimal" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:2a2c16a434c9b1731887ba3d8f45a1fd37d1617d142976a013234aa3a7f3edea"
-    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
-    component "plugin-program/vm-vmspawn" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:8fb7bed74c1bc7e6d7dc10b304a167d71d03236f317bdf6a0f91111031e19d86"
+    component "base-image/fedora-minimal" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:2a2c16a434c9b1731887ba3d8f45a1fd37d1617d142976a013234aa3a7f3edea"
+    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
+    component "plugin-program/vm-vmspawn" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:708c6ddf002f5ac6e46e40f9877702a69a9fee1dfe97154f28459fb2f71e6f23"
 }
