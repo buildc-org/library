@@ -72,19 +72,19 @@ option "prebuilt-tools" type="bool" {
 
 asset "bootc-tools-debian" {
     pin {
-        manual "the tools workflow builds the Debian tarball from the pins above. Record its version and sha256 here from the workflow's notice. Until then this pin keeps version \"none\" and a zero hash."
-        version "none"
+        manual "the tools workflow builds the Debian tarball from the pins above. Record its version and sha256 here from the workflow's notice."
+        version "bootc1.16.10-bootupd0.3.1-forky-cdbe62eeee86"
         url "https://github.com/buildc-org/library/releases/download/deb-bootc-tools-{version}/deb-bootc-tools-debian-{version}.tar.zst"
-        sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+        sha256 "f0f74835d7f859d205a17dcaa2aa0b03f46f6b57a2719b7e027e73c733f6a65f"
     }
 }
 
 asset "bootc-tools-ubuntu" {
     pin {
-        manual "the tools workflow builds the Ubuntu tarball from the pins above. Record its version and sha256 here from the workflow's notice. Until then this pin keeps version \"none\" and a zero hash."
-        version "none"
+        manual "the tools workflow builds the Ubuntu tarball from the pins above. Record its version and sha256 here from the workflow's notice."
+        version "bootc1.16.10-bootupd0.3.1-resolute-bba13a34c424"
         url "https://github.com/buildc-org/library/releases/download/deb-bootc-tools-{version}/deb-bootc-tools-ubuntu-{version}.tar.zst"
-        sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+        sha256 "cdf6f30c43eceaa43e577f05a0e565af1831b58a6a375e61b9b0b704738051cc"
     }
 }
 
