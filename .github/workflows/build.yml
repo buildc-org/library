@@ -388,16 +388,19 @@ jobs:
           BASE: ${{ matrix.base }}
         run: |
           set -euo pipefail
-          # A repository with no previous commit selects no component.
-          from="${FROM:-$(git rev-parse -q --verify HEAD^ || true)}"
           owned=""
-          if [ -n "$from" ]; then
-            owned="$(git diff -z --name-only "$from" HEAD | xargs -0 -r python3 .github/closure.py --owners)"
-          fi
           selected=""
-          if [ -n "$owned" ]; then
-            mapfile -t names <<< "$owned"
-            selected="$(python3 .github/closure.py --dependents "$BASE" "${names[@]}")"
+          # Only the changed and bootc legs fetch the history that the diff reads.
+          if [ "$IMAGE" = changed ] || [ "$IMAGE" = bootc ]; then
+            # A repository with no previous commit selects no component.
+            from="${FROM:-$(git rev-parse -q --verify HEAD^ || true)}"
+            if [ -n "$from" ]; then
+              owned="$(git diff -z --name-only "$from" HEAD | xargs -0 -r python3 .github/closure.py --owners)"
+            fi
+            if [ -n "$owned" ]; then
+              mapfile -t names <<< "$owned"
+              selected="$(python3 .github/closure.py --dependents "$BASE" "${names[@]}")"
+            fi
           fi
           build=false
           case "$IMAGE" in
@@ -436,14 +439,16 @@ jobs:
               if grep -qx "$(python3 .github/closure.py --base "$BASE")" <<< "$owned"; then
                 build=true
               fi
+              names=()
               if [ -n "$selected" ]; then
                 build=true
                 mapfile -t names <<< "$selected"
-                closed="$(python3 .github/closure.py "$BASE" "${names[@]}")"
-                split="$(xargs python3 .github/closure.py --split "$BASE" <<< "$closed")"
-                if [ -n "$split" ]; then
-                  awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }' <<< "$split"
-                fi
+              fi
+              # The closure runs with no selection too because it adds what the base's own components require.
+              closed="$(python3 .github/closure.py "$BASE" ${names[@]+"${names[@]}"})"
+              split="$(xargs python3 .github/closure.py --split "$BASE" <<< "$closed")"
+              if [ -n "$split" ]; then
+                awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }' <<< "$split"
               fi
               ;;
           esac
