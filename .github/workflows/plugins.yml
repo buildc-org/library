@@ -36,23 +36,7 @@ jobs:
         id: list
         run: |
           set -euo pipefail
-          run_field() {
-            awk -v key="$1" '/^run \{/{r=1} r&&/^\}/{r=0} r&&$1==key{gsub(/"/,"",$2);print $2}' "${dir}/plugin.kdl"
-          }
-          images='[]'
-          while IFS= read -r dir; do
-            ref="$(run_field image)"
-            repo="${ref%:*}"
-            tag="${ref##*:}"
-            name="${repo##*/}"
-            if [ "$repo" != "${REGISTRY}/${name}" ] || [ "$tag" = "$ref" ]; then
-              echo "::error file=${dir}/plugin.kdl::run image ${ref} is not ${REGISTRY}/<name>:<tag>"
-              exit 1
-            fi
-            entry="$(run_field exec)"
-            images="$(jq -c --arg dir "$dir" --arg name "$name" --arg tag "$tag" --arg entry "$entry" \
-              '. + [{dir: $dir, name: $name, tag: $tag, entry: $entry}]' <<< "$images")"
-          done < <(find plugins -name image.kdl -printf '%h\n' | sort)
+          images="$(.github/plugin-images.sh)"
           echo "images=${images}" >> "$GITHUB_OUTPUT"
 
   build:
@@ -89,22 +73,10 @@ jobs:
           sudo podman info --format 'storage: {{.Store.GraphDriverName}} {{.Store.GraphOptions}}'
 
       - name: Install the released tool
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          dir="${RUNNER_TEMP}/buildc"
-          mkdir -p "$dir"
-          gh release download --repo buildc-org/buildc --dir "$dir" \
-            --pattern 'buildc-v*-x86_64-linux-musl.tar.gz*'
-          (cd "$dir" && printf '%s  %s\n' "$(cat ./*.sha256)" ./*.tar.gz \
-            | sha256sum --check --status)
-          tar -xzf "$dir"/*.tar.gz -C "$dir"
-          {
-            echo "ROOT=${GITHUB_WORKSPACE}/${DIR}"
-            echo "BUILDC_BIN=${dir}/buildc"
-            echo "BUILDC_ASSETS=${dir}/assets"
-          } >> "${GITHUB_ENV}"
+        uses: ./.github/actions/install-buildc
+
+      - name: Name the working paths
+        run: echo "ROOT=${GITHUB_WORKSPACE}/${DIR}" >> "${GITHUB_ENV}"
 
       - name: Generate the plugin repository
         run: |

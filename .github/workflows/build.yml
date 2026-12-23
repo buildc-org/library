@@ -16,6 +16,13 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces the run of its older push.
+# Every other run has a group of its own.
+# Each merge to main then keeps its build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   legs:
     name: Choose the legs for this event
@@ -25,11 +32,17 @@ jobs:
     outputs:
       include: ${{ steps.pick.outputs.include }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && '0' || '1' }}
+
       - id: pick
+        env:
+          FROM: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
           always='[
-            {"image":"collection","family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
             {"image":"bootc","family":"debian","base":"docker.io/library/debian:forky"},
             {"image":"bootc","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
             {"image":"bootc","family":"rhel","base":"quay.io/rockylinux/rockylinux:10"},
@@ -39,15 +52,109 @@ jobs:
             {"image":"changed","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
             {"image":"changed","family":"rhel","base":"quay.io/centos-bootc/centos-bootc:stream10"}
           ]'
-          deb='[
+          collection='[
+            {"image":"collection","family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
             {"image":"collection","family":"debian","base":"docker.io/library/debian:forky"},
             {"image":"collection","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"}
           ]'
-          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            printf 'include=%s\n' "$(jq -c . <<< "$always")" >> "$GITHUB_OUTPUT"
-          else
-            printf 'include=%s\n' "$(jq -c -s add <<< "${always}${deb}")" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            printf 'include=%s\n' "$(jq -c -s add <<< "${always}${collection}")" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          # A changed base component that no changed leg builds from gets a changed leg of its own.
+          owned="$(git diff -z --name-only "$FROM" HEAD | xargs -0 -r python3 .github/closure.py --owners)"
+          legs="$always"
+          while read -r name; do
+            [ -n "$name" ] || continue
+            image="$(python3 .github/closure.py --image "$name" 2> /dev/null)" || continue
+            # A pull request holds no secret.
+            # A base that needs a registry login cannot build in its run.
+            if ! docker manifest inspect "$image" > /dev/null 2>&1; then
+              echo "::warning::no leg builds ${name} because ${image} needs a registry login"
+              continue
+            fi
+            legs="$(jq -c --arg family "${name##*/}" --arg base "$image" '
+              if any(.[]; .image == "changed" and .base == $base) then .
+              else . + [{image: "changed", family: $family, base: $base}] end' <<< "$legs")"
+          done <<< "$owned"
+          legs="$(jq -c . <<< "$legs")"
+          echo "include=${legs}" >> "$GITHUB_OUTPUT"
+
+  plugin-legs:
+    name: Choose the changed plugin images
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      images: ${{ steps.list.outputs.images }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: List the plugin folders that this pull request changes
+        id: list
+        env:
+          FROM: ${{ github.event.pull_request.base.sha }}
+          REGISTRY: ghcr.io/${{ github.repository_owner }}/library/plugins
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only "$FROM" HEAD)"
+          plugins="$(find plugins -name image.kdl -printf '%h\n' | sort)"
+          dirs=()
+          while IFS= read -r dir; do
+            if [ -n "$dir" ] && grep -q "^${dir}/" <<< "$changed"; then
+              dirs+=("$dir")
+            fi
+          done <<< "$plugins"
+          images='[]'
+          if [ "${#dirs[@]}" -gt 0 ]; then
+            images="$(.github/plugin-images.sh "${dirs[@]}")"
+          fi
+          echo "images=${images}" >> "$GITHUB_OUTPUT"
+
+  plugin:
+    name: plugin ${{ matrix.name }}
+    needs: plugin-legs
+    if: needs.plugin-legs.outputs.images != '[]'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plugin-legs.outputs.images) }}
+    env:
+      IMAGE: ${{ matrix.name }}
+      ENTRY: ${{ matrix.entry }}
+      DIR: ${{ matrix.dir }}
+      REGISTRY: ghcr.io/${{ github.repository_owner }}/library/plugins
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Settle the container storage driver
+        run: |
+          sudo mkdir -p /etc/containers
+          printf '[storage]\ndriver = "overlay"\nrunroot = "/run/containers/storage"\ngraphroot = "/var/lib/containers/storage"\n' \
+            | sudo tee /etc/containers/storage.conf > /dev/null
+          sudo podman system reset --force > /dev/null 2>&1 || true
+          sudo rm -rf /var/lib/containers/storage /run/containers/storage
+
+      - name: Install the released tool
+        uses: ./.github/actions/install-buildc
+
+      - name: Build the plugin image
+        run: |
+          set -euo pipefail
+          cd "$DIR"
+          "$BUILDC_BIN" generate
+          sudo IMAGE_REGISTRY="$REGISTRY" "$BUILDC_BIN" build --no-tui --target "$IMAGE"
+
+      - name: Test that the image holds the program that plugin.kdl runs
+        run: sudo podman run --rm --entrypoint test "localhost/${IMAGE}:latest" -x "$ENTRY"
 
   lint:
     name: Lint the collection's shell and Python
@@ -149,21 +256,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Install the released tool
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          dir="${RUNNER_TEMP}/buildc"
-          mkdir -p "$dir"
-          gh release download --repo buildc-org/buildc --dir "$dir" \
-            --pattern 'buildc-v*-x86_64-linux-musl.tar.gz*'
-          (cd "$dir" && printf '%s  %s\n' "$(cat ./*.sha256)" ./*.tar.gz \
-            | sha256sum --check --status)
-          tar -xzf "$dir"/*.tar.gz -C "$dir"
-          {
-            echo "BUILDC_BIN=${dir}/buildc"
-            echo "BUILDC_ASSETS=${dir}/assets"
-          } >> "${GITHUB_ENV}"
+        uses: ./.github/actions/install-buildc
 
       - name: Generate the runner repository
         working-directory: runner-images
@@ -249,7 +342,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: ${{ matrix.image == 'changed' && '0' || '1' }}
+          fetch-depth: ${{ (matrix.image == 'changed' || matrix.image == 'bootc') && '0' || '1' }}
 
       - name: Install shfmt
         env:
@@ -279,30 +372,37 @@ jobs:
           sudo podman info --format 'storage: {{.Store.GraphDriverName}} {{.Store.GraphOptions}}'
 
       - name: Install the released tool
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: ./.github/actions/install-buildc
+
+      - name: Name the working paths
         run: |
-          set -euo pipefail
-          dir="${RUNNER_TEMP}/buildc"
-          mkdir -p "$dir"
-          gh release download --repo buildc-org/buildc --dir "$dir" \
-            --pattern 'buildc-v*-x86_64-linux-musl.tar.gz*'
-          (cd "$dir" && printf '%s  %s\n' "$(cat ./*.sha256)" ./*.tar.gz \
-            | sha256sum --check --status)
-          tar -xzf "$dir"/*.tar.gz -C "$dir"
           {
             echo "ROOT=${RUNNER_TEMP}/collection"
             echo "NAMES=${RUNNER_TEMP}/names"
-            echo "BUILDC_BIN=${dir}/buildc"
-            echo "BUILDC_ASSETS=${dir}/assets"
           } >> "${GITHUB_ENV}"
 
       - name: Choose this leg's components
+        id: choose
         env:
           FROM: ${{ github.event.pull_request.base.sha }}
           BASE: ${{ matrix.base }}
         run: |
           set -euo pipefail
+          owned=""
+          selected=""
+          # Only the changed and bootc legs fetch the history that the diff reads.
+          if [ "$IMAGE" = changed ] || [ "$IMAGE" = bootc ]; then
+            # A repository with no previous commit selects no component.
+            from="${FROM:-$(git rev-parse -q --verify HEAD^ || true)}"
+            if [ -n "$from" ]; then
+              owned="$(git diff -z --name-only "$from" HEAD | xargs -0 -r python3 .github/closure.py --owners)"
+            fi
+            if [ -n "$owned" ]; then
+              mapfile -t names <<< "$owned"
+              selected="$(python3 .github/closure.py --dependents "$BASE" "${names[@]}")"
+            fi
+          fi
+          build=false
           case "$IMAGE" in
             collection)
               mapfile -t all < <(python3 .github/closure.py --features)
@@ -320,6 +420,11 @@ jobs:
               find "components/bootc-base/$dir" -mindepth 1 -maxdepth 1 -name component.kdl -printf '%h\n' \
                 | sed 's|^components/||' | sort -u \
                 | xargs -r python3 .github/closure.py "$BASE" > "$NAMES"
+              # The changed legs skip the bootc base components.
+              # This leg builds one that a pull request selects.
+              if grep -qx "bootc-base/${dir}" <<< "$selected"; then
+                build=true
+              fi
               ;;
             hardening-ci)
               {
@@ -330,26 +435,25 @@ jobs:
                 | xargs -r python3 .github/closure.py "$BASE" > "$NAMES"
               ;;
             changed)
-              # A repository with no previous commit selects no component.
-              from="${FROM:-$(git rev-parse -q --verify HEAD^ || true)}"
               : > "$NAMES"
-              if [ -n "$from" ]; then
-                git diff --name-only "$from" HEAD | while read -r file; do
-                  dir="$(dirname "$file")"
-                  while [ "$dir" != "." ]; do
-                    if [ -f "${dir}/component.kdl" ]; then
-                      echo "${dir#components/}"
-                      break
-                    fi
-                    dir="$(dirname "$dir")"
-                  done
-                done | sort -u \
-                  | xargs python3 .github/closure.py "$BASE" \
-                  | xargs python3 .github/closure.py --split "$BASE" \
-                  | awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }'
+              if grep -qx "$(python3 .github/closure.py --base "$BASE")" <<< "$owned"; then
+                build=true
+              fi
+              names=()
+              if [ -n "$selected" ]; then
+                build=true
+                mapfile -t names <<< "$selected"
+              fi
+              # The closure runs with no selection too because it adds what the base's own components require.
+              closed="$(python3 .github/closure.py "$BASE" ${names[@]+"${names[@]}"})"
+              split="$(xargs python3 .github/closure.py --split "$BASE" <<< "$closed")"
+              if [ -n "$split" ]; then
+                awk -v n="$NAMES" '{ print $2 > ($1 == 0 ? n : n "." $1) }' <<< "$split"
               fi
               ;;
           esac
+          # A pull request builds a changed or bootc leg only if it selected a component on this leg's base or changed the base.
+          echo "build=${build}" >> "$GITHUB_OUTPUT"
           echo "::notice::$(wc -l < "$NAMES") components in the ${IMAGE} leg"
           cat "$NAMES"
 
@@ -392,17 +496,8 @@ jobs:
           # That component carries the names that the base provides and the components that the base composes.
           generated="${BASE##*/}"
           generated="${generated%%:*}"
-          case "$BASE" in
-            quay.io/fedora/fedora-bootc:*) mapped=fedora-bootc ;;
-            docker.io/library/debian:*) mapped=debian-bootc ;;
-            docker.io/library/ubuntu:*) mapped=ubuntu-bootc ;;
-            quay.io/centos-bootc/centos-bootc:*) mapped=centos-bootc ;;
-            quay.io/rockylinux/rockylinux:*) mapped=rockylinux-bootc ;;
-            *)
-              echo "::error::no library base builds from ${BASE}"
-              exit 1
-              ;;
-          esac
+          mapped="$(python3 .github/closure.py --base "$BASE")"
+          mapped="${mapped##*/}"
           sed -i "s/^    ${generated} signed=#false {/    ${mapped} signed=#false {/" \
             "$ROOT/${IMAGE}.kdl"
           if [ "$(grep -cx "    ${mapped} signed=#false {" "$ROOT/${IMAGE}.kdl" || true)" != 1 ]; then
@@ -551,9 +646,8 @@ jobs:
       - name: Build
         id: build
         if: >-
-          matrix.image != 'changed'
-          && (matrix.family == 'fedora' || matrix.image == 'bootc-base'
-              || github.event_name != 'pull_request')
+          (github.event_name == 'pull_request' && steps.choose.outputs.build == 'true')
+          || (github.event_name != 'pull_request' && matrix.image != 'changed')
         run: |
           set -euo pipefail
           echo "::group::${IMAGE} Containerfile"
@@ -576,7 +670,7 @@ jobs:
           done
 
       - name: Lint the built base
-        if: matrix.image == 'bootc-base'
+        if: matrix.image == 'bootc' && steps.build.outcome != 'skipped'
         run: |
           set -euo pipefail
           sudo podman run --rm --entrypoint '' "${IMAGE}:latest" \

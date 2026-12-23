@@ -74,22 +74,10 @@ jobs:
           sudo podman info --format 'storage: {{.Store.GraphDriverName}} {{.Store.GraphOptions}}'
 
       - name: Install the released tool
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          dir="${RUNNER_TEMP}/buildc"
-          mkdir -p "$dir"
-          gh release download --repo buildc-org/buildc --dir "$dir" \
-            --pattern 'buildc-v*-x86_64-linux-musl.tar.gz*'
-          (cd "$dir" && printf '%s  %s\n' "$(cat ./*.sha256)" ./*.tar.gz \
-            | sha256sum --check --status)
-          tar -xzf "$dir"/*.tar.gz -C "$dir"
-          {
-            echo "ROOT=${GITHUB_WORKSPACE}/runner-images"
-            echo "BUILDC_BIN=${dir}/buildc"
-            echo "BUILDC_ASSETS=${dir}/assets"
-          } >> "${GITHUB_ENV}"
+        uses: ./.github/actions/install-buildc
+
+      - name: Name the working paths
+        run: echo "ROOT=${GITHUB_WORKSPACE}/runner-images" >> "${GITHUB_ENV}"
 
       - name: Generate the runner repository
         run: |
