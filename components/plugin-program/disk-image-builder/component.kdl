@@ -17,8 +17,8 @@ packages "tar" "gzip"
 asset "plugin-disk-image-builder" {
     pin {
         renovate datasource="github-releases" depName="buildc-org/plugin-disk-image-builder"
-        version "0.1.0"
+        version "0.1.1"
         url "https://github.com/buildc-org/plugin-disk-image-builder/releases/download/v{version}/plugin-disk-image-builder-v{version}-x86_64-linux-musl.tar.gz"
-        sha256 "64ee0249701ed833e095c889477e46dc1600ff01383b342c78ebdc1824adf05a" from="sidecar"
+        sha256 "651d397b355d1b8029f8ce9241addbd59e6c968cab3e9757578fd809d13f9d8f" from="sidecar"
     }
 }
