@@ -1,5 +1,5 @@
 build "vm-qemu" {
-    component "base-image/fedora-minimal" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:2a2c16a434c9b1731887ba3d8f45a1fd37d1617d142976a013234aa3a7f3edea"
-    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
-    component "plugin-program/vm-qemu" library="library" source="https://github.com/buildc-org/library" commit="57e9dab9d14739fb248423a8fa734c55b2a4eaf3" content="sha256:0aae7aca4930a749f4fe5423ef1e27dd897f2a31b863bda5808ff05a457ef59b"
+    component "base-image/fedora-minimal" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:2a2c16a434c9b1731887ba3d8f45a1fd37d1617d142976a013234aa3a7f3edea"
+    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
+    component "plugin-program/vm-qemu" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:e158b6cd511d333367b6c816fab1a5cfe18332e30759d11c5a73d0b2a8ded329"
 }
