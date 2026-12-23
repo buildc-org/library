@@ -31,7 +31,7 @@ group "Temporary user" {
     option "temp-user" type="string" optional=#true {
         description "A temporary account that the VM creates at boot. It is needed when the image has no user account of its own"
     }
-    option "temp-pass" type="string" optional=#true {
+    option "temp-pass" type="password" optional=#true {
         description "The temporary account's password, or its crypt hash. A value that starts with $<method>$, such as $6$ or $y$, is a crypt hash. Without this option, vm run asks for the password twice on the terminal"
         needs "temp-user"
     }
