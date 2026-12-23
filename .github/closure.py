@@ -7,6 +7,16 @@ closure adds a provider for each requirement. Run from the library root.
     closure.py <base> <name>...
     closure.py --split <base> <name>...
     closure.py --features
+    closure.py --dependents <base> <name>...
+    closure.py --base <image>
+    closure.py --image <name>
+    closure.py --owners <file>...
+
+`--dependents` prints the named components on one base with their direct
+dependents. `--base` prints the base component built from an image, and
+`--image` prints the image that a base component builds from. `--owners`
+prints the component that holds each file. A file belongs to the nearest
+folder above it that holds a manifest.
 
 `--split` prints `<image> <component>` lines for the collection leg. Image 0
 holds the named components with one provider of each capability. Each later
@@ -247,22 +257,63 @@ def reference(text):
     return BASE.search(text).group(1).replace("{version}", version.group(1) if version else "")
 
 
-def base_needs(components, image):
-    """Return the capabilities, the requirements and the component paths of the
-    one base component built from `image`."""
+def base_component(components, image):
+    """Return the path of the one base component built from `image`."""
     wanted = image.split("@", 1)[0]
-    matches = []
-    for name, manifest, text in manifests(components):
-        if not is_base(text) or reference(text) != wanted:
-            continue
-        _, provides, requires, paths = read(manifest, name, set())
-        matches.append((manifest.parent, (sorted(provides), sorted(requires), sorted(paths))))
+    matches = [
+        name for name, _, text in manifests(components) if is_base(text) and reference(text) == wanted
+    ]
     if not matches:
         sys.exit(f"closure.py: no base component under {components} builds from {wanted}")
     if len(matches) > 1:
-        paths = ", ".join(str(directory) for directory, _ in matches)
+        paths = ", ".join(str(components / name) for name in matches)
         sys.exit(f"closure.py: {wanted} is the image of more than one base component: {paths}")
-    return matches[0][1]
+    return matches[0]
+
+
+def base_needs(components, image):
+    """Return the capabilities, the requirements and the component paths of the
+    one base component built from `image`."""
+    name = base_component(components, image)
+    _, provides, requires, paths = read(components / name / "component.kdl", name, set())
+    return sorted(provides), sorted(requires), sorted(paths)
+
+
+def image_of(components, name):
+    """Return the image that the base component `name` builds from."""
+    manifest = components / name / "component.kdl"
+    text = manifest.read_text() if manifest.is_file() else ""
+    if not is_base(text):
+        sys.exit(f"closure.py: {name} is not a base component under {components}")
+    return reference(text)
+
+
+def owners(components, files):
+    """Return the path of the component that holds each file."""
+    out = set()
+    for file in files:
+        folder = Path(file).parent
+        while components in folder.parents:
+            if (folder / "component.kdl").is_file():
+                out.add(folder.relative_to(components).as_posix())
+                break
+            folder = folder.parent
+    return sorted(out)
+
+
+def dependents(components, provided, names):
+    """Return the named components and each component that requires a
+    capability of a named component or lists a named component in its tree."""
+    named = {n for n in names if n in components and targets(components[n], provided)}
+    given = set().union(*(components[n][1] for n in named))
+    return sorted(
+        named
+        | {
+            name
+            for name, component in components.items()
+            if targets(component, provided) and (component[2] & given or named & set(component[3]))
+        }
+    )
 
 
 def targets(component, provided):
@@ -407,8 +458,20 @@ def main(argv):
         for name in features(COMPONENTS):
             print(name)
         return
-    splitting = argv[1:2] == ["--split"]
-    argv = [argv[0]] + argv[2:] if splitting else argv
+    if argv[1:2] in (["--base"], ["--image"]):
+        if len(argv) != 3:
+            sys.exit(__doc__)
+        print((base_component if argv[1] == "--base" else image_of)(COMPONENTS, argv[2]))
+        return
+    if argv[1:2] == ["--owners"]:
+        for name in owners(COMPONENTS, argv[2:]):
+            print(name)
+        return
+    if argv[1:2] and argv[1].startswith("--") and argv[1] not in ("--split", "--dependents"):
+        sys.exit(__doc__)
+    mode = argv[1] if argv[1:2] in (["--split"], ["--dependents"]) else None
+    splitting = mode == "--split"
+    argv = [argv[0]] + argv[2:] if mode else argv
     if len(argv) < 2:
         sys.exit(__doc__)
     base, wanted = argv[1], argv[2:]
@@ -429,6 +492,10 @@ def main(argv):
         provides = declared_provides[name]
         return bool(provides) and provides <= provided
 
+    if mode == "--dependents":
+        for name in dependents(components, provided, wanted):
+            print(name)
+        return
     wanted = [name for name in wanted if name not in components or not covered(name)]
     if not splitting:
         for name in close(components, provided, needs, wanted):
