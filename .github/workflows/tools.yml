@@ -7,6 +7,7 @@ on:
     paths:
       - components/bootc-base/apt/component.kdl
       - components/bootc-base/apt/build-tools.sh
+      - components/bootc-base/apt/tools-version.sh
       - .github/pins.py
       - .github/workflows/tools.yml
   workflow_dispatch:
@@ -59,9 +60,8 @@ jobs:
           set -euo pipefail
           python3 .github/pins.py "$COMPONENT" > "${RUNNER_TEMP}/pins.env"
           grep -v '^ASSET_BOOTC_TOOLS_' "${RUNNER_TEMP}/pins.env" > "${RUNNER_TEMP}/build.env"
-          # shellcheck disable=SC1091
-          . "${RUNNER_TEMP}/build.env"
-          version="bootc${ASSET_BOOTC_VERSION}-bootupd${ASSET_BOOTUPD_VERSION}"
+          version="$(podman run --rm -v "${PWD}:/src:ro" --env-file "${RUNNER_TEMP}/build.env" \
+            "$BASE" bash "/src/${COMPONENT}/tools-version.sh")"
           {
             echo "VERSION=${version}"
             echo "TAG=deb-bootc-tools-${version}"
@@ -115,7 +115,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "${RUNNER_TEMP}/out"
-          # Both families publish into one release. The second create finds the release already there.
+          # A rerun after a failed upload finds the release already there.
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes \
             "The bootc and bootupd trees \`deb/bootc-base\` installs, compiled from its pins." \
             || true

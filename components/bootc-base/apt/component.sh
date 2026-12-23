@@ -5,13 +5,16 @@ if [ "${OPT_PREBUILT_TOOLS:-0}" = 1 ]; then
     pin="ASSET_BOOTC_TOOLS_${vendor^^}"
     url="${pin}_URL"
     sha="${pin}_SHA256"
-    if curl --retry 3 -fsSLo "$tools" "${!url}" \
+    version="${pin}_VERSION"
+    expected="$(bash "${COMPONENT_DIR}/tools-version.sh" || true)"
+    if [ "${!version}" = "$expected" ] \
+        && curl --retry 3 -fsSLo "$tools" "${!url}" \
         && echo "${!sha}  ${tools}" | sha256sum --status -c -; then
         tar --use-compress-program=zstd -xf "$tools" -C /
         from_source=no
     else
-        echo "bootc-base: prebuilt-tools is set and no tarball matching" \
-            "${!sha} is at ${!url}; compiling from the pins instead" >&2
+        echo "bootc-base: prebuilt-tools is set and the ${vendor} tarball pin is not version" \
+            "${expected} with a matching sha256; compiling from the pins instead" >&2
     fi
     rm -f "$tools"
 fi
