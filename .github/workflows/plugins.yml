@@ -7,6 +7,7 @@ on:
     paths:
       - plugins/**
       - .github/workflows/plugins.yml
+      - .github/promote.sh
   # The weekly run lets a pending build reach the release without a new push.
   schedule:
     - cron: '45 5 * * 1'
@@ -141,6 +142,9 @@ jobs:
       IDENTITY: https://github.com/${{ github.repository }}/.github/workflows/plugins.yml@refs/heads/main
       ISSUER: https://token.actions.githubusercontent.com
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
         with:
@@ -151,49 +155,4 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends skopeo
-          repo="${REGISTRY}/${IMAGE}"
-          skopeo list-tags --creds "${ACTOR}:${TOKEN}" "docker://${repo}" > tags.json
-          # A pending tag carries the manifest tag it was built for.
-          # A tag bump in plugin.kdl therefore never promotes a build of the old manifest.
-          # The fixed-width UTC timestamp makes the reverse sort list the newest build first.
-          tags="$(jq -r --arg prefix "pending-${TAG}-" '.Tags[]
-            | select(startswith($prefix))
-            | select(.[($prefix | length):] | test("^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$"))' tags.json \
-            | sort -r)"
-          printf '%s' "$TOKEN" | cosign login ghcr.io -u "$ACTOR" --password-stdin
-          delay=$((7 * 24 * 60 * 60))
-          if [ "${RELEASE_NOW:-false}" = "true" ]; then
-            delay=0
-          fi
-          released=""
-          if jq -e --arg tag "$TAG" '.Tags | index($tag)' tags.json > /dev/null; then
-            released="$(skopeo inspect --creds "${ACTOR}:${TOKEN}" \
-              --format '{{.Digest}}' "docker://${repo}:${TAG}")"
-          fi
-          now="$(date -u +%s)"
-          for pending in $tags; do
-            digest="$(skopeo inspect --creds "${ACTOR}:${TOKEN}" \
-              --format '{{.Digest}}' "docker://${repo}:${pending}")"
-            # The builds listed after the released build are older than it.
-            # Promoting one of them would roll the release back.
-            if [ "$digest" = "$released" ]; then
-              echo "::notice::${repo}:${TAG} already holds ${pending}. No newer signed build has reached the release delay. Nothing was released."
-              exit 0
-            fi
-            created="$(skopeo inspect --creds "${ACTOR}:${TOKEN}" \
-              --format '{{.Created}}' "docker://${repo}:${pending}")"
-            age=$((now - $(date -u -d "$created" +%s)))
-            [ "$age" -ge "$delay" ] || continue
-            if ! cosign verify \
-              --certificate-identity "$IDENTITY" \
-              --certificate-oidc-issuer "$ISSUER" "${repo}@${digest}" > /dev/null; then
-              echo "::warning::Skipped ${repo}@${digest} from ${pending} because it has no signature from ${IDENTITY}"
-              continue
-            fi
-            skopeo copy --all \
-              --src-creds "${ACTOR}:${TOKEN}" --dest-creds "${ACTOR}:${TOKEN}" \
-              "docker://${repo}@${digest}" "docker://${repo}:${TAG}"
-            echo "::notice::Promoted ${pending} to ${repo}:${TAG}. The build is ${age} seconds old."
-            exit 0
-          done
-          echo "::notice::No signed ${IMAGE} build has reached the release delay. Nothing was released."
+          .github/promote.sh "${REGISTRY}/${IMAGE}" "$TAG" "pending-${TAG}-"

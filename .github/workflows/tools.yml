@@ -39,20 +39,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
 
+      - name: Install the released tool
+        uses: ./.github/actions/install-buildc
+
       - name: Take the released tool's build helpers
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          dir="${RUNNER_TEMP}/buildc"
-          mkdir -p "$dir"
-          gh release download --repo buildc-org/buildc --dir "$dir" \
-            --pattern 'buildc-v*-x86_64-linux-musl.tar.gz*'
-          (cd "$dir" && printf '%s  %s\n' "$(cat ./*.sha256)" ./*.tar.gz \
-            | sha256sum --check --status)
-          tar -xzf "$dir"/*.tar.gz -C "$dir"
           mkdir -p "${RUNNER_TEMP}/ctx/lib"
-          cp "$dir"/assets/lib/*.sh "${RUNNER_TEMP}/ctx/lib/"
+          cp "$BUILDC_ASSETS"/lib/*.sh "${RUNNER_TEMP}/ctx/lib/"
           cp components/build-environment/apt/lib/packages.helper.sh "${RUNNER_TEMP}/ctx/lib/"
 
       - name: Read the component's pins
