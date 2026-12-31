@@ -1,12 +1,12 @@
 schema-version 1
 
 base-image {
-    fedora-minimal
+    fedora-minimal library="library"
 }
 
 container-environment {
     runtime {
-        podman
+        podman library="library"
     }
 }
 
@@ -15,5 +15,5 @@ tools {
 }
 
 plugin-program {
-    disk-bootc
+    disk-bootc library="library"
 }

@@ -1,7 +1,7 @@
 schema-version 1
 
 base-image {
-    fedora-minimal
+    fedora-minimal library="library"
 }
 
 qemu {
@@ -17,5 +17,5 @@ qemu {
 }
 
 plugin-program {
-    vm-qemu
+    vm-qemu library="library"
 }
