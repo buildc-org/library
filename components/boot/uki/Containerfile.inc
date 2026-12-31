@@ -61,19 +61,23 @@ else
     echo "No PCR signing key supplied, the UKI carries no PCR policy."
 fi
 
-# The first ukify run assembles the cmdline bootc generates.
-# The composefs digest is swapped into that cmdline before the real UKI is built.
+# This ukify run only assembles the kernel command line.
+# bootc computes the composefs digest in that command line from the mounted files.
+# `bootc install` computes another digest from the stored image.
 bootc container ukify \
     --rootfs /target \
     --kernel-dir "/kernel/${kver}" \
     -- \
     --output /probe.efi
 cmdline=$(objcopy -O binary --only-section=.cmdline /probe.efi /dev/stdout | tr -d '\0')
-sealed=$(echo "$cmdline" | sed -E "s/composefs=[0-9a-f?]+/composefs=${COMPOSEFS_DIGEST}/")
+# Newer bootc writes the digest in `composefs.digest=` and in `composefs=`. Older bootc writes `composefs=` alone.
+# `bootc install` refuses the image if either argument differs from the digest it computes.
+# A question mark before the digest makes fs-verity optional. The replacement leaves the question mark out.
+sealed=$(echo "$cmdline" | sed -E "s/(composefs=|composefs\.digest=v1-sha512-12:)[0-9a-f?]+/\1${COMPOSEFS_DIGEST}/g")
 case "$sealed" in
     *"composefs=${COMPOSEFS_DIGEST}"*) ;;
     *)
-        echo "the assembled cmdline carries no composefs= karg to seal" >&2
+        echo "bootc container ukify wrote no composefs= argument to the kernel command line: $cmdline" >&2
         exit 1
         ;;
 esac
