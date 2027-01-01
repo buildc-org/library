@@ -523,7 +523,8 @@ jobs:
           generated="${generated%%:*}"
           base_component="$(python3 .github/closure.py --base "$BASE")"
           mapped="${base_component##*/}"
-          sed -i "s/^    ${generated} signed=#false {/    ${mapped} signed=#false {/" \
+          # `create repo` names the library on a base component that the library holds.
+          sed -i -E "s/^    (${generated}|${mapped})( library=\"buildc\")? signed=#false \{/    ${mapped} signed=#false {/" \
             "$ROOT/${IMAGE}.kdl"
           if [ "$(grep -cx "    ${mapped} signed=#false {" "$ROOT/${IMAGE}.kdl" || true)" != 1 ]; then
             echo "::error::${IMAGE}.kdl does not list base-image/${mapped}"
