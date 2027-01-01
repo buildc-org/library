@@ -5,5 +5,5 @@ base-image {
 }
 
 plugin-program {
-    disk-image-builder
+    disk-image-builder library="library"
 }

@@ -1,7 +1,7 @@
 schema-version 1
 
 base-image {
-    fedora-minimal
+    fedora-minimal library="library"
 }
 
 vmspawn {
@@ -20,5 +20,5 @@ vmspawn {
 }
 
 plugin-program {
-    vm-vmspawn
+    vm-vmspawn library="library"
 }

@@ -1,6 +1,6 @@
 schema-version 1
 
-os-release {
+os-release library="library" {
     name "Build Runner"
     home-url "{base-url}/tree/main/runner-images"
     documentation-url "{base-url}/tree/main/runner-images"
@@ -9,14 +9,14 @@ os-release {
 }
 
 base-image {
-    fedora-container
+    fedora-container library="library"
 }
 
 container-environment {
     runtime {
-        podman
+        podman library="library"
     }
     builder {
-        buildah
+        buildah library="library"
     }
 }
