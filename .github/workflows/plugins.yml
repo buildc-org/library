@@ -74,7 +74,7 @@ jobs:
           sudo podman info --format 'storage: {{.Store.GraphDriverName}} {{.Store.GraphOptions}}'
 
       - name: Install the released tool
-        uses: buildc-org/.github/library-ci/install-buildc@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
+        uses: buildc-org/.github/library-ci/install-buildc@5515ad81a033b7b90d6a381beaea115cf72909cc # main
 
       - name: Name the working paths
         run: echo "ROOT=${GITHUB_WORKSPACE}/${DIR}" >> "${GITHUB_ENV}"

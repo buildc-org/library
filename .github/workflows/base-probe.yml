@@ -18,4 +18,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: buildc-org/.github/.github/workflows/library-base-probe.yml@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
+    uses: buildc-org/.github/.github/workflows/library-base-probe.yml@5515ad81a033b7b90d6a381beaea115cf72909cc # main

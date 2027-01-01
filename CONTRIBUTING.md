@@ -43,8 +43,6 @@ on every path.
    every declared package name on Debian and Ubuntu, and it runs the
    `test_*.py` beside each component it lists with
    `python3 -m unittest discover -s <component directory>`.
-   If your component needs a newer buildc, then put that release in
-   `.github/buildc-version` in the same pull request.
 5. **A SCAP claim carries its evidence.** A component that declares `satisfies`
    sits under `compliance/` and targets `lineage/fedora`. On a pull request, CI refuses
    a claim in a component the hardening leg does not list. On every push to

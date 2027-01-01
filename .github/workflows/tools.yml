@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
 
       - name: Install the released tool
-        uses: buildc-org/.github/library-ci/install-buildc@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
+        uses: buildc-org/.github/library-ci/install-buildc@5515ad81a033b7b90d6a381beaea115cf72909cc # main
 
       - name: Take the released tool's build helpers
         run: |
