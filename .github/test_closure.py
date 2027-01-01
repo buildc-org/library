@@ -199,6 +199,12 @@ class Read(TreeCase):
 
 
 class ReadTree(TreeCase):
+    def test_a_dotted_node_lists_the_paths_that_nested_nodes_list(self):
+        for text in ('flatpak.install\n', 'flatpak {\n    install\n}\n'):
+            manifest = self.write("image", f"schema-version 1\n{text}")
+
+            self.assertEqual(read(manifest, "image", "fedora")[3], {"flatpak", "flatpak/install"})
+
     def test_a_component_named_remove_is_a_component_path(self):
         manifest = self.write("image", 'schema-version 1\nremove\n')
 
