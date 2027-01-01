@@ -84,6 +84,14 @@
       "after": []
     },
     {
+      "name": "initramfs-input",
+      "kind": "capability",
+      "build_only": false,
+      "provider": "os-release",
+      "required_by": [],
+      "after": []
+    },
+    {
       "name": "lineage/fedora",
       "kind": "capability",
       "build_only": false,

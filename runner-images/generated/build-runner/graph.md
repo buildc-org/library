@@ -37,6 +37,7 @@ graph LR
 | `container-runtime` | capability | `container-environment/runtime/podman` |  |  |
 | `crun` | file | `container-environment/runtime/podman` |  |  |
 | `distro/fedora` | capability | `base` |  |  |
+| `initramfs-input` | capability | `os-release` |  |  |
 | `lineage/fedora` | capability | `base` |  |  |
 | `os-release` | capability | `os-release` |  |  |
 | `package-manager/dnf5` | capability | `base` |  |  |
