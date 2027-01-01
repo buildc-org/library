@@ -11,10 +11,10 @@
   "customManagers": [
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.github/actions/install-buildc/action\\.yml$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*VERSION: (?<currentValue>\\S+)",
-      ],
+      "managerFilePatterns": ["/^\\.github/buildc-version$/"],
+      "matchStrings": ["^(?<currentValue>v\\S+)"],
+      "depNameTemplate": "buildc-org/buildc",
+      "datasourceTemplate": "github-releases",
     },
   ],
   // The pull request title check requires a typed subject, and Renovate

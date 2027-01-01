@@ -8,7 +8,6 @@ on:
       - components/bootc-base/apt/component.kdl
       - components/bootc-base/apt/build-tools.sh
       - components/bootc-base/apt/tools-version.sh
-      - .github/pins.py
       - .github/workflows/tools.yml
   workflow_dispatch:
 
@@ -40,7 +39,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
 
       - name: Install the released tool
-        uses: ./.github/actions/install-buildc
+        uses: buildc-org/.github/library-ci/install-buildc@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
 
       - name: Take the released tool's build helpers
         run: |
@@ -52,7 +51,7 @@ jobs:
       - name: Read the component's pins
         run: |
           set -euo pipefail
-          python3 .github/pins.py "$COMPONENT" > "${RUNNER_TEMP}/pins.env"
+          python3 "$LIBRARY_CI/pins.py" "$COMPONENT" > "${RUNNER_TEMP}/pins.env"
           grep -v '^ASSET_BOOTC_TOOLS_' "${RUNNER_TEMP}/pins.env" > "${RUNNER_TEMP}/build.env"
           version="$(podman run --rm -v "${PWD}:/src:ro" --env-file "${RUNNER_TEMP}/build.env" \
             "$BASE" bash "/src/${COMPONENT}/tools-version.sh")"

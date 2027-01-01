@@ -36,12 +36,15 @@ on every path.
    if an image must not hold two providers. A component whose `finalize.sh`
    changes what dracut reads provides `initramfs-input`, and the initramfs is
    rebuilt after it. On a pull
-   request, CI lists every changed component, with what it requires, on
-   Fedora, Debian and Ubuntu. The few components that the `SKIP` list in
-   `build.yml` names cannot build in isolation, so a maintainer checks them
-   by hand. It resolves every declared package name on
-   Debian and Ubuntu, and it runs the `test_*.py` beside each component it
-   lists with `python3 -m unittest discover -s <component directory>`.
+   request, CI lists every changed component, with what it requires and what
+   depends on it, on Fedora, Debian, Ubuntu and CentOS. It skips `boot/uki`,
+   the `build-environment` components and the `bootc-base` components in that
+   list, because they cannot build in a test image on their own. It resolves
+   every declared package name on Debian and Ubuntu, and it runs the
+   `test_*.py` beside each component it lists with
+   `python3 -m unittest discover -s <component directory>`.
+   If your component needs a newer buildc, then put that release in
+   `.github/buildc-version` in the same pull request.
 5. **A SCAP claim carries its evidence.** A component that declares `satisfies`
    sits under `compliance/` and targets `lineage/fedora`. On a pull request, CI refuses
    a claim in a component the hardening leg does not list. On every push to
