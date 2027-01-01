@@ -2,7 +2,7 @@ schema-version 1
 
 description "Image identity in os-release"
 
-provides "os-release" exclusive=#true
+provides "os-release" role="exclusive"
 
 provides "initramfs-input"
 

@@ -6,6 +6,6 @@ targets "lineage/fedora" "lineage/debian"
 
 packages "flatpak"
 
-provides "flatpak" witness="/usr/bin/flatpak" replace=#false
+provides "flatpak" witness="/usr/bin/flatpak" role="fallback"
 
 install
