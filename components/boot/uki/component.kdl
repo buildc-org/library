@@ -33,6 +33,11 @@ option "trust" type="string" {
     default ""
 }
 
+option "microsoft-keys" type="bool" {
+    description "With trust db, also enrols Microsoft's certificates and a fixed copy of Microsoft's list of withdrawn boot loaders. The certificates are for graphics cards and for the install media of most Linux systems. Without the certificates, a machine can start with no picture. Windows install media start only if their boot manager is signed with the Windows UEFI CA 2023 certificate. Any other system that Microsoft signed can also start. That system can obtain a disk key that the TPM binds to PCR 11 alone. Bind the disk key to PCR 7 as well."
+    default #true
+}
+
 on "distro/fedora" {
     packages {
         "systemd-ukify"

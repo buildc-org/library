@@ -58,10 +58,27 @@ case "$OPT_TRUST" in
         guid=$(uuidgen)
         for name in PK KEK db; do
             cert-to-efi-sig-list -g "$guid" "$work/secureboot.pem" "$work/$name.esl"
+        done
+
+        enrolment=/usr/lib/bootc/install/secureboot-keys/auto
+        if [ "$OPT_MICROSOFT_KEYS" = 1 ]; then
+            microsoft_owner=77fa9abd-0359-4d32-bd60-28f4e78f784b
+            for certificate in "$COMPONENT_DIR"/microsoft-keys/*.der; do
+                openssl x509 -in "$certificate" -inform DER \
+                    -out "$work/microsoft.pem" -outform PEM
+                cert-to-efi-sig-list -g "$microsoft_owner" \
+                    "$work/microsoft.pem" "$work/microsoft.esl"
+                cat "$work/microsoft.esl" >> "$work/db.esl"
+            done
+            # At the first boot, systemd-boot enrols dbx before PK. The firmware checks no signature until PK is enrolled.
+            install -D -m 0644 "$COMPONENT_DIR/microsoft-keys/dbx_x64.efiauth2" \
+                "$enrolment/dbx.auth"
+        fi
+
+        for name in PK KEK db; do
             sign-efi-sig-list -g "$guid" -k "$MOK_KEY" -c "$work/secureboot.pem" \
                 "$name" "$work/$name.esl" "$work/$name.auth"
-            install -D -m 0644 "$work/$name.auth" \
-                "/usr/lib/bootc/install/secureboot-keys/auto/$name.auth"
+            install -D -m 0644 "$work/$name.auth" "$enrolment/$name.auth"
         done
         rm -rf "$work"
         ;;
