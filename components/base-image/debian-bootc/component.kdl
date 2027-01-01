@@ -8,7 +8,7 @@ provides {
     "distro/debian"
     "lineage/debian"
     "package-manager/apt" witness="/usr/bin/apt-get"
-    "libostree" package="libostree-1-1" version="2026.6"
+    "libostree" package="libostree-1-1" version="2026.7"
 }
 
 build-environment.apt
