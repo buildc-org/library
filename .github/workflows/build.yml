@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   library:
-    uses: buildc-org/.github/.github/workflows/library.yml@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
+    uses: buildc-org/.github/.github/workflows/library.yml@5515ad81a033b7b90d6a381beaea115cf72909cc # main
     with:
       collection: true
       hardening: security/signature-policy
@@ -95,7 +95,7 @@ jobs:
           sudo rm -rf /var/lib/containers/storage /run/containers/storage
 
       - name: Install the released tool
-        uses: buildc-org/.github/library-ci/install-buildc@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
+        uses: buildc-org/.github/library-ci/install-buildc@5515ad81a033b7b90d6a381beaea115cf72909cc # main
 
       - name: Build the plugin image
         run: |
@@ -117,7 +117,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Install the released tool
-        uses: buildc-org/.github/library-ci/install-buildc@b6c52911c2d82c57f7b0bb8f7764dd5b9be02a3a # main
+        uses: buildc-org/.github/library-ci/install-buildc@5515ad81a033b7b90d6a381beaea115cf72909cc # main
 
       - name: Generate the runner repository
         working-directory: runner-images
