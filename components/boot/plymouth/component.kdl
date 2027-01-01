@@ -10,5 +10,7 @@ provides "plymouth" witness="/usr/bin/plymouth" package="plymouth"
 
 packages "plymouth"
 
+on "distro/fedora" { boot.rebuild-initramfs }
+
 on "distro/fedora" "distro/ubuntu" { packages "plymouth-theme-spinner" }
 on "distro/debian" { packages "plymouth-themes" }

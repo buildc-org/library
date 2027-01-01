@@ -21,7 +21,7 @@ provides {
 
 requires "build-environment"
 
-after "os-release"
+after "initramfs-input"
 
 requires "container-runtime"
 requires "libostree" min="2025.3"

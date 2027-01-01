@@ -12,4 +12,4 @@ permissions {
 
 provides "scap-remediation"
 
-
+provides "initramfs-input"
