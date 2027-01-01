@@ -4,13 +4,15 @@ description "Image identity in os-release"
 
 provides "os-release" exclusive=#true
 
+provides "initramfs-input"
+
 option "name" type="string" {
-    description "os-release NAME, which the boot menu and the desktop read"
+    description "os-release NAME. The boot menu and the desktop read it."
     default ""
 }
 
 option "pretty-name" type="string" {
-    description "os-release PRETTY_NAME. If it is unset and `name` is set, then PRETTY_NAME is the name followed by the image version."
+    description "os-release PRETTY_NAME. If this option is unset and `name` is set, then PRETTY_NAME is the value of `name` followed by the image version."
     default ""
 }
 

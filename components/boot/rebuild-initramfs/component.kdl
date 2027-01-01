@@ -1,0 +1,11 @@
+schema-version 1
+
+description "Initramfs with the drivers, settings and dracut modules of every component in the image"
+
+targets "distro/fedora"
+
+provides "initramfs-rebuild" replace=#false
+
+requires "initramfs-generation"
+
+after "kernel" "initramfs-input"

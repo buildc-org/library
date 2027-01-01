@@ -3,7 +3,7 @@ source /ctx/lib/sign.helper.sh
 case "$OPT_TRUST" in
     shim | db) ;;
     *)
-        echo "boot/uki: option \"trust\" is \"$OPT_TRUST\". Set the option to \"shim\" or \"db\"." >&2
+        echo "The uki option trust is '${OPT_TRUST}'. Set it to 'shim' or 'db'." >&2
         exit 1
         ;;
 esac
@@ -20,7 +20,7 @@ fi
 if [ -s /run/secrets/pcr_privkey ]; then
     if ! openssl pkey -pubout -in /run/secrets/pcr_privkey \
         | cmp -s - /usr/share/secureboot/pcr.pub; then
-        echo "the PCR private key does not match /usr/share/secureboot/pcr.pub" >&2
+        echo "The build secret pcr_privkey does not match /usr/share/secureboot/pcr.pub. Supply the private key that belongs to this public key." >&2
         exit 1
     fi
     install -D -m 0644 /usr/share/secureboot/pcr.pub \
