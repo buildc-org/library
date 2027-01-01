@@ -53,13 +53,13 @@ jobs:
           ]'
           hardening="$(jq -nc --arg base "$HARDENING_BASE" '[{image: "hardening-ci", family: "rhel", base: $base}]')"
           changed='[
-            {"image":"changed","family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
+            {"image":"changed","family":"fedora","base":"quay.io/fedora/fedora-bootc:45"},
             {"image":"changed","family":"debian","base":"docker.io/library/debian:forky"},
             {"image":"changed","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
             {"image":"changed","family":"rhel","base":"quay.io/centos-bootc/centos-bootc:stream10"}
           ]'
           collection='[
-            {"image":"collection","family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
+            {"image":"collection","family":"fedora","base":"quay.io/fedora/fedora-bootc:45"},
             {"image":"collection","family":"debian","base":"docker.io/library/debian:forky"},
             {"image":"collection","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"}
           ]'
