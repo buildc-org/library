@@ -60,6 +60,10 @@ on every path.
    its own author. A merge commit is exempt, because GitHub's "Update branch"
    writes one without a sign-off, so resolve a conflict in a signed commit of
    its own.
+8. **It sits below another component only if it needs that component.** An
+   image that lists `flatpak/install` also builds `flatpak`. Put two
+   components that work without each other side by side in a folder, such as
+   `build-environment/dnf` and `build-environment/apt`.
 
 ## Shell rules
 
