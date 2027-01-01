@@ -1,6 +1,6 @@
 build "disk-bootc" {
-    component "base-image/fedora-minimal" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:2a2c16a434c9b1731887ba3d8f45a1fd37d1617d142976a013234aa3a7f3edea"
-    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:ab076c1fee7b1ad00a5a8131de2f908e45db983cf2bea11017a6bea3ab7dfa98"
-    component "container-environment/runtime/podman" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:66322d2e4a849033c793bad8fdeef70a1b11a2361c928d5b53c2f253f9db6b6e"
-    component "plugin-program/disk-bootc" library="library" source="https://github.com/buildc-org/library" commit="8f588ee4ce7cd560a7442198fb9286d6fc256bf3" content="sha256:cc8788ebc1db025a9d3a918c05b37fe2f921eef934f1986bd2340a7ce5814a4c"
+    component "base-image/fedora-minimal" library="library" source="https://github.com/buildc-org/library" commit="1d2d9d53b14a93f92bdc63e2b5a013e1ca9a954c" content="sha256:2a2c16a434c9b1731887ba3d8f45a1fd37d1617d142976a013234aa3a7f3edea"
+    component "build-environment/dnf" library="library" source="https://github.com/buildc-org/library" commit="1d2d9d53b14a93f92bdc63e2b5a013e1ca9a954c" content="sha256:03afea057745cc585e81155e21304170aa6ef48037a7eb2dfd5a66f9a5b0d2b7"
+    component "container-environment/runtime/podman" library="library" source="https://github.com/buildc-org/library" commit="1d2d9d53b14a93f92bdc63e2b5a013e1ca9a954c" content="sha256:6fd1977189daf69ff0e07b72d1dabf9f75b126ddc365c569e546c4d643b2a158"
+    component "plugin-program/disk-bootc" library="library" source="https://github.com/buildc-org/library" commit="1d2d9d53b14a93f92bdc63e2b5a013e1ca9a954c" content="sha256:cc8788ebc1db025a9d3a918c05b37fe2f921eef934f1986bd2340a7ce5814a4c"
 }
