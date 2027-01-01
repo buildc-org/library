@@ -1,20 +1,19 @@
 schema-version 1
 
-description "Virtual machine management stack"
+description "libvirt virtual machines with virt-manager and the emulator for the image's own architecture"
 
 targets "distro/fedora" "lineage/debian"
 
-packages "qemu-user-binfmt" "virt-manager" "virt-v2v" "virt-viewer"
+provides "libvirt" witness="/usr/bin/virsh"
+
+packages "virt-manager" "virt-v2v" "virt-viewer"
 
 on "distro/fedora" {
     packages {
-        "edk2-ovmf"
         "libvirt"
         "libvirt-nss"
-        "qemu"
         "qemu-img"
-        "qemu-system-x86-core"
-        "qemu-user-static-aarch64"
+        "qemu-kvm"
     }
 }
 on "lineage/debian" {
