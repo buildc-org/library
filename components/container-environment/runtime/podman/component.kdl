@@ -7,7 +7,7 @@ targets "distro/fedora" "lineage/debian"
 provides "container-runtime"
 
 provides {
-    "podman" witness="/usr/bin/podman" package="podman" replace=#false
+    "podman" witness="/usr/bin/podman" package="podman" role="fallback"
     "crun" witness="/usr/bin/crun"
 }
 

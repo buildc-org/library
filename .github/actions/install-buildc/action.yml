@@ -7,7 +7,7 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         # renovate: datasource=github-releases depName=buildc-org/buildc
-        VERSION: v0.2.13
+        VERSION: v0.2.14
       run: |
         set -euo pipefail
         dir="${RUNNER_TEMP}/buildc"

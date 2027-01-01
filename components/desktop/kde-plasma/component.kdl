@@ -10,7 +10,7 @@ provides {
     "plasma-desktop" witness="/usr/bin/plasmashell"
 }
 
-provides "display-manager" exclusive=#true
+provides "display-manager" role="exclusive"
 
 requires "build-environment"
 

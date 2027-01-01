@@ -4,7 +4,7 @@ description "Initramfs with the drivers, settings and dracut modules of every co
 
 targets "distro/fedora"
 
-provides "initramfs-rebuild" replace=#false
+provides "initramfs-rebuild" role="fallback"
 
 requires "initramfs-generation"
 

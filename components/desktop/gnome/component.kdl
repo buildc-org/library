@@ -10,7 +10,7 @@ provides {
     "gnome-desktop" witness="/usr/bin/gnome-shell"
 }
 
-provides "display-manager" exclusive=#true
+provides "display-manager" role="exclusive"
 
 requires "build-environment"
 

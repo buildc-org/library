@@ -78,7 +78,7 @@ class Probe(unittest.TestCase):
         self.assertEqual(self.measured()["cosign-key"], ["/etc/pki/containers/cosign.pub"])
 
     def test_a_witness_after_another_property_is_measured(self):
-        self.write("shared", 'provides "shared" exclusive=#true witness="/usr/bin/shared"\n')
+        self.write("shared", 'provides "shared" role="exclusive" witness="/usr/bin/shared"\n')
         self.assertEqual(self.measured()["shared"], ["/usr/bin/shared"])
 
     def test_list_names_the_image_at_its_version_default(self):
