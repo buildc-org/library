@@ -160,14 +160,14 @@ def tree_of(manifest, name):
 def tree_paths(text, at, provided, options, tree):
     """Return every component path that one component lists.
 
-    A node's name is one or more path segments joined by dots. A bare name
-    resolves below the current context first and then at the library root. A
-    quoted name that starts with `/` resolves from the top, and `..` steps up
-    one segment. A `{option}` segment reads the option's default. A segment
-    whose option has no default stays as written. A node under an `on` gate is
-    read only if `provided` holds a name that the gate provided. An empty
-    `provided` reads every gate. A returned path may name no component in the
-    library.
+    A node's name is one or more path segments joined by dots. Each segment
+    lists its own path the way nested nodes do. A bare name resolves below the
+    current context first and then at the library root. A quoted name that
+    starts with `/` resolves from the top, and `..` steps up one segment. A
+    `{option}` segment reads the option's default. A segment whose option has
+    no default stays as written. A node under an `on` gate is read only if
+    `provided` holds a name that the gate provided. An empty `provided` reads
+    every gate. A returned path may name no component in the library.
     """
     out = set()
 
@@ -220,15 +220,19 @@ def tree_paths(text, at, provided, options, tree):
             for child in node["children"]
         ):
             return
-        path = value(name).replace(".", "/")
-        local = f"{current}/{path}".strip("/")
-        if rooted or inline(node) or (tree / local).is_dir():
-            here = local
-            here_rooted = rooted or inline(node)
-        else:
-            here = path
-            here_rooted = True
-        out.add(here)
+        here, here_rooted = current, rooted
+        segments = name.split(".")
+        for index, segment in enumerate(segments):
+            path = value(segment)
+            local = f"{here}/{path}".strip("/")
+            defines = index == len(segments) - 1 and inline(node)
+            if here_rooted or defines or (tree / local).is_dir():
+                here = local
+                here_rooted = here_rooted or defines
+            else:
+                here = path
+                here_rooted = True
+            out.add(here)
         for child in node["children"]:
             walk(child, here, here_rooted)
 
