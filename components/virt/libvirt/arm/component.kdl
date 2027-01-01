@@ -1,0 +1,10 @@
+schema-version 1
+
+description "Emulator for 64-bit ARM virtual machines"
+
+targets "distro/fedora" "lineage/debian"
+
+requires "libvirt"
+
+on "distro/fedora" { packages "qemu-system-aarch64" }
+on "lineage/debian" { packages "qemu-system-arm" "qemu-efi-aarch64" }
