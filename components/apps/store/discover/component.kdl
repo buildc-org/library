@@ -1,0 +1,17 @@
+schema-version 1
+
+description "KDE Discover, an app store for Flatpak apps"
+
+targets "distro/fedora" "lineage/debian"
+
+requires "plasma-desktop" "flatpak"
+
+on "distro/fedora" {
+    requires "build-environment/dnf" "package-manager/dnf5"
+    packages-script "fedora/packages.sh"
+}
+
+on "lineage/debian" {
+    requires "build-environment/apt"
+    packages "plasma-discover" "plasma-discover-backend-flatpak" "kde-config-flatpak"
+}
