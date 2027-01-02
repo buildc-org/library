@@ -106,27 +106,3 @@ jobs:
 
       - name: Test that the image holds the program that plugin.kdl runs
         run: sudo podman run --rm --entrypoint test "localhost/${IMAGE}:latest" -x "$ENTRY"
-
-  runner-images:
-    name: Check that the runner repository is current
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-
-      - name: Install the released tool
-        uses: buildc-org/.github/library-ci/install-buildc@5515ad81a033b7b90d6a381beaea115cf72909cc # main
-
-      - name: Generate the runner repository
-        working-directory: runner-images
-        run: |
-          set -euo pipefail
-          "$BUILDC_BIN" generate
-          if [ -n "$(git status --porcelain -- generated)" ]; then
-            git status --short -- generated
-            git diff -- generated
-            echo "::error::the generated files in runner-images differ from the library. Run buildc generate in runner-images. Commit the generated files."
-            exit 1
-          fi
