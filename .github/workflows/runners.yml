@@ -30,10 +30,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
+      - name: Install the released tool
+        uses: buildc-org/.github/library-ci/install-buildc@5515ad81a033b7b90d6a381beaea115cf72909cc # main
+
       - name: List the image definitions
         id: list
         run: |
           set -euo pipefail
+          (cd runner-images && "$BUILDC_BIN" generate)
           jq -c '[.images[].id]' runner-images/generated/plan.json > images.json
           echo "images=$(cat images.json)" >> "$GITHUB_OUTPUT"
 

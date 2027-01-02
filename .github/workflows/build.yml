@@ -108,7 +108,7 @@ jobs:
         run: sudo podman run --rm --entrypoint test "localhost/${IMAGE}:latest" -x "$ENTRY"
 
   runner-images:
-    name: Check that the runner repository is current
+    name: Check that the runner repository generates
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -121,12 +121,4 @@ jobs:
 
       - name: Generate the runner repository
         working-directory: runner-images
-        run: |
-          set -euo pipefail
-          "$BUILDC_BIN" generate
-          if [ -n "$(git status --porcelain -- generated)" ]; then
-            git status --short -- generated
-            git diff -- generated
-            echo "::error::the generated files in runner-images differ from the library. Run buildc generate in runner-images. Commit the generated files."
-            exit 1
-          fi
+        run: '"$BUILDC_BIN" generate'
